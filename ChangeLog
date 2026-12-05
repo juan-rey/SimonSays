@@ -4,7 +4,7 @@ SimonSays – Simply Speak — ChangeLog
 Beta Releases
 -------------
 
-2026-11-?? tentative Version 0.7.1?
+2026-12-?? tentative Version 0.7.1?
    - Fixes and improvements:
      * Fixed SimonSays closing unexpectedly in gaze dwell when you looked at a button of another program built with the same `SSButton` control. SimonSays now ignores such buttons: they belong to the other program.
      * For developers and other programs built on SimonSays' gaze code: a 64-bit build can now read Tobii trackers whose software installs only a 32-bit engine (Eye Tracker 4C, PCEye 5), through a small 32-bit helper (`SSGazeHelper32.exe`) built from the same code as the existing 64-bit one. The SimonSays you install is the 32-bit build and is not changed by this.
@@ -16,6 +16,8 @@ Beta Releases
      * The activation mode in the Gaze / Dwell-click window (`Automatic`, `Mouse cursor`, `HID eye tracker`) can now be chosen by dwell: look anywhere on the circle or its text. `Off` is not chosen by looking at it, so a look cannot switch off control by the eyes; choose it with the mouse or the keyboard. The arrow keys move between the choices, and screen readers read them as radio buttons.
      * Dwell-click is steadier on every button: while you dwell, anywhere on the button counts, so small eye movements and drift no longer start the wait again, and glancing off the button for a moment does not cancel it; when a button fires, any other dwell in progress stops, so neighbouring buttons do not fire with it. Looking just outside a button, up to 10 pixels away and not at another button, also counts as looking at it. The tolerance radius is now only how far you must move away after a dwell-click before dwell can activate again (default still 35 pixels); it no longer restarts a dwell. Looking away from a button pauses its dwell, which goes on from where it stopped when you look back. Chosen from measurements with an Eye Tracker 5, where buttons fired sooner and far more reliably.
      * For developers and other programs built on SimonSays' gaze code: a dwell-able checkbox or radio button can now keep a button's frame, so its whole target shows (`BS_PUSHLIKE`). Nothing changes in SimonSays' own windows.
+     * With `Show Touch Keyboard` on, SimonSays now opens the keyboard of SimonSays Gaze, when it is installed, instead of the Windows touch keyboard: it appears where it does not cover the input box, and closes when the input box closes. A keyboard you opened yourself in SimonSays Gaze stays open. Without SimonSays Gaze, or if it was moved or deleted, the Windows touch keyboard opens as before, and Windows never asks you to look for an app.
+     * The input box no longer closes by itself while you type in it. It closed whenever SimonSays fitted its bar to the taskbar again, which with a centred taskbar happens a few seconds after SimonSays starts and each time an app opens or closes; now it stays open, keeps your text and cursor, and moves with the bar if the bar moves.
 
 2026-11-07 Version 0.7
    - Summary:

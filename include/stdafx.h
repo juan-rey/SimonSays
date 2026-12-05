@@ -97,6 +97,7 @@
 #define WM_EDIT_CONTROL_ENTER_PRESSED (WM_USER + 5)
 #define WM_EDIT_CONTROL_ESCAPE_PRESSED (WM_USER + 6)
 #define WM_PLAYBACK_OUTPUT_DEVICE_MISSING (WM_USER + 7) // posted by PlaybackEngine when the chosen output device is absent (sound.spec.md SND-F72)
+#define WM_INPUT_FLYOUT_HIDDEN (WM_USER + 8) // posted by InputFlyout to its owner when it hides (settings.spec.md SET-F40)
 #define SIMONSAYS_COPYDATA_IMPORT_SSC 0x53534331 // "SSC1" in hex, used as an identifier for importing .ssc files via WM_COPYDATA
 
 struct Phrase

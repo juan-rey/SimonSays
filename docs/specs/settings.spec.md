@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | SET-SPEC |
-| **Status** | Active — reverse-engineered from shipping source (2026-07-10); main-window quick access buttons (SET-F50/F51/N04) added 2026-09-20; input box made a wrapping multiline box with folded paste (SET-F60/F61) 2026-09-25; quick access buttons placed side by side on thin and side taskbars (SET-F50, taskbar.spec.md TBR-F21/F22) 2026-10-11; input box moved into a flyout opened from a preview in the bar (SET-F62/F63, SET-F40/F61 amended) 2026-10-11; sound output device + Listen settings button (SET-F15/F16, SET-F01/F11 amended) 2026-10-13; Help button + F1 in the dialog (SET-F17) 2026-10-14; dialog code moved out of `MainWindow.cpp` into `SettingsDialog.cpp` 2026-10-14 (no behavior change); quick access setting renamed `Show quick access buttons and menu` and now also gates the category window's right-click menu (SET-F51 amended), Exit asks for confirmation (SET-F33) 2026-10-30 |
-| **Version** | 1.7 (2026-10-30) |
+| **Status** | Active — reverse-engineered from shipping source (2026-07-10); main-window quick access buttons (SET-F50/F51/N04) added 2026-09-20; input box made a wrapping multiline box with folded paste (SET-F60/F61) 2026-09-25; quick access buttons placed side by side on thin and side taskbars (SET-F50, taskbar.spec.md TBR-F21/F22) 2026-10-11; input box moved into a flyout opened from a preview in the bar (SET-F62/F63, SET-F40/F61 amended) 2026-10-11; sound output device + Listen settings button (SET-F15/F16, SET-F01/F11 amended) 2026-10-13; Help button + F1 in the dialog (SET-F17) 2026-10-14; dialog code moved out of `MainWindow.cpp` into `SettingsDialog.cpp` 2026-10-14 (no behavior change); quick access setting renamed `Show quick access buttons and menu` and now also gates the category window's right-click menu (SET-F51 amended), Exit asks for confirmation (SET-F33) 2026-10-30; SimonSays Gaze's keyboard in place of the touch keyboard when it is installed (SET-F40 amended) 2026-12-04; a relayout moves an open input flyout instead of closing it (SET-F63 amended) 2026-12-04 |
+| **Version** | 1.8 (2026-12-04) |
 | **REQ prefix** | `SET-F##` (functional), `SET-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`src/SettingsDialog.cpp`](../../src/SettingsDialog.cpp) (the dialog: `ShowSettingsDialog`, `SettingsDialogProc`), [`src/MainWindow.cpp`](../../src/MainWindow.cpp) (`MainWindow::ShowSettingsDialog` apply path, tray menu), `Settings` in [`include/stdafx.h`](../../include/stdafx.h) |
@@ -249,8 +249,21 @@ implemented in the current source and tagged **[Done]** accordingly.
 - **SET-F40 [Done]** WHILE "show touch keyboard" is enabled THE SYSTEM SHALL open
   the on-screen touch keyboard near the input box when it receives focus — beside
   the input flyout, on the side away from the taskbar
-  ([`taskbar.spec.md`](taskbar.spec.md) TBR-F32). *(Amended 2026-10-11: it
-  opened above and to the right of the bar whatever the taskbar's edge.)*
+  ([`taskbar.spec.md`](taskbar.spec.md) TBR-F32). WHERE SimonSays Gaze is
+  installed — its `simonsays-gaze:` protocol has a handler whose program file
+  exists — THE SYSTEM SHALL instead ask SimonSays Gaze to show its keyboard
+  clear of the input flyout, and SHALL ask it to hide the keyboard when the
+  flyout closes, however it closes. It SHALL NOT launch the protocol without
+  that check, so Windows never offers to look for an app. *(Amended
+  2026-10-11: it opened above and to the right of the bar whatever the
+  taskbar's edge.)* *(Amended 2026-12-04: SimonSays Gaze's keyboard, by the
+  contract of SimonSays Gaze's `docs/specs/integration.spec.md`, INT-F07 and
+  §10. The check is `AssocQueryString` and a file check, which never prompt;
+  the flyout's rectangle is read from a per-monitor-v2 aware thread, in
+  physical pixels, as the contract wants; the request goes out with
+  `ShellExecute` (`IsGazeKeyboardAvailable`, `ShowGazeKeyboard`,
+  `HideGazeKeyboard` in `src/utils.cpp`). SimonSays Gaze hides only a
+  keyboard this request brought out. The setting's label is unchanged.)*
 - **SET-F41 [Done]** THE main window and dialogs SHALL be movable by dragging;
   the category window's own resize/remember-size is owned by
   [`categories-phrases.spec.md`](categories-phrases.spec.md).
@@ -349,9 +362,16 @@ implemented in the current source and tagged **[Done]** accordingly.
   at a mouse press, or the foreground window when the flyout opened without a
   click), when it still exists. *(Amended 2026-10-11 at the developer's
   request: `Enter` returned the focus to the previous window too.)* WHEN the flyout loses activation (a click
-  elsewhere, a dialog) it SHALL close and leave the focus where it went; a
-  relayout (TBR-F40) or hiding the bar SHALL close it too. The text always
-  stays in the box and the preview.
+  elsewhere, a dialog) it SHALL close and leave the focus where it went;
+  hiding the bar SHALL close it too. WHEN the bar is laid out again
+  (TBR-F40) while the flyout is open THE SYSTEM SHALL move the flyout to its
+  place beside the preview (TBR-F31) and leave it open, without activating
+  it, so the keyboard focus and caret stay where they were. *(Amended
+  2026-12-04 at the developer's request: a relayout closed the flyout. On a
+  centred taskbar the Start button moves whenever an app opens or closes, and
+  once after SimonSays starts as its own taskbar button appears, so the
+  flyout closed by itself within about 5 s while being typed in.)* The text
+  always stays in the box and the preview.
 
 ### 6.8 Non-functional
 
@@ -585,6 +605,32 @@ Reverse-engineered from shipping behavior; **[Pass]** reflects the code path.
   a second `ID_TRAY_EXIT` posted while it was open left one box; `Enter`
   closed it and SimonSays kept running; `ID_TRAY_EXIT` again (the tray
   menu's command) → Sí exited, likewise in Arabic.)*
+- **AC-15 (SET-F40) [Pass]** With SimonSays Gaze installed and the option
+  on, opening the flyout shows SimonSays Gaze's keyboard clear of it, typing
+  on that keyboard goes into the input box, and closing the flyout hides the
+  keyboard; with no handler, or one whose program is gone, nothing is
+  launched and Windows shows no prompt. *(Scripted 2026-12-04 on the Debug
+  build with SimonSays Gaze's Release build: the request carried the
+  flyout's rectangle, the keyboard appeared at the top of the screen clear of
+  the flyout at the bottom, two letters and two Backspaces reached the input
+  box, and Esc closed the flyout and the keyboard; a keyboard opened in
+  SimonSays Gaze beforehand stayed open. That the Windows touch keyboard then
+  opens in the second case was not checked.)*
+- **AC-16 (SET-F63, TBR-F40) [Pass]** A flyout opened right after SimonSays
+  starts stays open and in front through the taskbar check that follows, and
+  typing still reaches it; when the bar is laid out again, a flyout out of its
+  place goes back beside the preview at full width, still open and in front,
+  with its text unchanged; a click elsewhere and `Esc` still close it.
+  *(Scripted 2026-12-04 on the Debug build with SimonSays Gaze's Release build,
+  its bar on the left, centred bottom taskbar at 100%: opened at 1.0 s, the
+  taskbar was read again at 5.1 s (the Start button had moved 22 px) and at
+  6.2 s the flyout was still in front, where it was, with SimonSays Gaze's
+  keyboard; two letters and two Backspaces reached it. Put 200 px right,
+  100 px up and 300 px wide by the script, it went back to its place, with its
+  box full width, on the relayout after SimonSays Gaze's bar went (0.8 s
+  later) and again after it came back (0.4 s). A move caused by the taskbar
+  changing edge or size was not tried, since that changes the user's
+  taskbar settings.)*
 
 Build gate: Debug **and** Release Win32 compile clean (no code change in this
 authoring pass).
@@ -599,11 +645,11 @@ authoring pass).
 | Apply/persist/re-voice on OK | ✅ Done | save + `ApplyVoiceSettings` |
 | Language change → reload + relabel | ✅ Done | categories + UI + Help |
 | Tray icon + menu | ✅ Done | 7 actions; re-entrancy guard |
-| Touch keyboard | ✅ Done | on input focus |
+| Touch keyboard | ✅ Done | on input focus; SimonSays Gaze's keyboard instead when it is installed, 2026-12-04 (AC-15) |
 | Exit confirmation | ✅ Done | SET-F33; tray + category window menu; AC-14 driven in-app 2026-10-30 |
 | Quick access buttons + toggle | ✅ Done | SET-F50/F51; live apply via `RelayoutIfTaskbarChanged`; side-by-side layout on thin/side taskbars verified 2026-10-11 (taskbar.spec.md AC-9/AC-11) |
 | Input box: wrapping + folded paste | ✅ Done | SET-F60/F61; measured in the shipping build 2026-09-25 (style, wrap, scrollbar, visible text); look and feel confirmed by the developer inside the input flyout 2026-10-11 (AC-7) |
-| Input flyout + bar preview | ✅ Done | SET-F62/F63; AC-8 verified 2026-10-11 |
+| Input flyout + bar preview | ✅ Done | SET-F62/F63; AC-8 verified 2026-10-11; follows a relayout instead of closing, 2026-12-04 (AC-16) |
 | Window/dialog move | ✅ Done | drag |
 | Sound output device + Listen settings | ✅ Done | SET-F15/F16; engine routing verified with a real VB-Cable signal test (sound.spec.md AC-9); dialog confirmed in-app 2026-10-14 (AC-9) |
 | Settings Help button + F1 | ✅ Done | SET-F17; 18 languages; AC-11 verified manually 2026-10-14 |
@@ -622,6 +668,8 @@ authoring pass).
 - Opening the flyout by HID dwell (no mouse click) may not bring it to the
   front, because Windows only lets the app that received the last input take
   the foreground; the flyout then shows without keyboard focus.
+- The first request to SimonSays Gaze in a run takes about 0.6 s to launch,
+  and the window waits meanwhile (`ShellExecute` on the window's thread).
 - Characters typed while the preview has keyboard focus do nothing until the
   flyout is open. The preview's accessible name is the text itself, so an
   empty box has an empty name.

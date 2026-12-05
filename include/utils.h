@@ -211,6 +211,16 @@ bool SetTaskbarAutoHide( bool autoHide );
 // HKCU ...\Explorer\Advanced\TaskbarDa; missing = Windows' default, shown).
 bool IsTaskbarWidgetsShown();
 void ShowTouchKeyboard( HWND hwndNear = NULL, SIZE relativePlacement = { 0, 0 }, int margin = 0 );
+// SimonSays Gaze's keyboard (settings.spec.md SET-F40; SimonSays Gaze's
+// integration.spec.md). True when the simonsays-gaze: protocol has a handler
+// whose program exists; it launches nothing, so Windows never shows its
+// "get an app" prompt.
+bool IsGazeKeyboardAvailable();
+// Asks SimonSays Gaze to show its keyboard without covering `hwndAvoid`
+// (sent in physical pixels, as SimonSays Gaze sees the screen), or to hide
+// it. Call only after IsGazeKeyboardAvailable().
+void ShowGazeKeyboard( HWND hwndAvoid );
+void HideGazeKeyboard();
 void SimulateClickReal( HWND hwnd, int localX, int localY );
 void SimulateNonActivatingClickOnWindow( HWND hwnd );
 #endif // UTILS_H

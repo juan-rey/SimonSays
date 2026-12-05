@@ -111,6 +111,7 @@ private:
   HWND        m_hEditControl = nullptr;     // lives in m_inputFlyout (SET-F62)
   SSButton    m_previewButton;              // the bar's view of the text; opens the flyout
   std::unique_ptr<InputFlyout> m_inputFlyout;
+  bool        m_gazeKeyboardAsked = false; // SimonSays Gaze's keyboard was asked for this flyout (SET-F40)
   SSButton    m_playButton;
   HWND        m_hwnd = nullptr;
   std::unique_ptr<PlaybackEngine> m_playbackEngine;

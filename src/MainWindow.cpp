@@ -825,7 +825,14 @@ LRESULT CALLBACK MainWindow::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LP
         {
           if( wmId == IDC_EDIT_PHRASE )
           {
-            if( pThis->m_settings.showTouchKeyboard && pThis->m_inputFlyout )
+            if( pThis->m_settings.showTouchKeyboard && pThis->m_inputFlyout && IsGazeKeyboardAvailable() )
+            {
+              // SimonSays Gaze's keyboard instead, kept off the flyout; hidden
+              // again when the flyout closes (SET-F40).
+              ShowGazeKeyboard( pThis->m_inputFlyout->GetHwnd() );
+              pThis->m_gazeKeyboardAsked = true;
+            }
+            else if( pThis->m_settings.showTouchKeyboard && pThis->m_inputFlyout )
             {
               // Beside the input flyout, on the side away from the taskbar,
               // left/top edges aligned (TBR-F32).
@@ -1128,6 +1135,18 @@ LRESULT CALLBACK MainWindow::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LP
       }
       break;
 
+      case WM_INPUT_FLYOUT_HIDDEN:
+      {
+        // SET-F40: SimonSays Gaze's keyboard goes when the flyout goes; it
+        // hides only a keyboard this request brought out.
+        if( pThis->m_gazeKeyboardAsked )
+        {
+          pThis->m_gazeKeyboardAsked = false;
+          HideGazeKeyboard();
+        }
+      }
+      break;
+
       default:
         return DefWindowProc( hwnd, uMsg, wParam, lParam );
     }
@@ -1354,9 +1373,6 @@ void MainWindow::RelayoutIfTaskbarChanged( bool force )
   const bool taskbarMoved = edgeChanged || !EqualRect( &taskbar.taskbar, &m_taskbar.taskbar );
   m_taskbar = taskbar;
 
-  if( m_inputFlyout )
-    m_inputFlyout->Close( false ); // its anchor is about to move (SET-F63)
-
   RECT oldBar = {};
   GetWindowRect( m_hwnd, &oldBar );
   const RECT bar = ComputeBarRect();
@@ -1364,6 +1380,18 @@ void MainWindow::RelayoutIfTaskbarChanged( bool force )
   // Controls are moved, never recreated, so the typed text and focus survive.
   SetWindowPos( m_hwnd, NULL, bar.left, bar.top, bar.right - bar.left, bar.bottom - bar.top, SWP_NOZORDER | SWP_NOACTIVATE );
   UpdateTaskbarControlsPosition();
+
+  // An open input flyout follows the preview, still open and with the caret
+  // where it was: on a centred taskbar the Start button moves whenever an app
+  // opens or closes, and SimonSays' own taskbar button moves it once after
+  // start (SET-F63).
+  if( m_inputFlyout && m_inputFlyout->IsOpen() && m_previewButton.IsValid() )
+  {
+    RECT rcPreview, rcBar;
+    m_previewButton.GetWindowRect( rcPreview );
+    GetWindowRect( m_hwnd, &rcBar );
+    m_inputFlyout->Follow( rcPreview, rcBar, m_taskbar );
+  }
 
   // The category window follows the bar's position (alignment, room, edge) but
   // not a change of width alone; a new edge re-places it even after a drag (TBR-F30).

@@ -33,6 +33,10 @@ public:
   // bar's preview), activates it and puts the caret at the end of the text.
   // `restoreTo` is the window Close( true ) gives the focus back to.
   void Open( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar, HWND restoreTo );
+  // Moves an open flyout to its place for the given preview, bar and taskbar,
+  // without activating it: after a relayout it stays open where it was being
+  // typed in (SET-F63, TBR-F40).
+  void Follow( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar );
   // Hides the flyout; with restoreFocus, first hands the focus back to the
   // window that had it before (when it still exists).
   void Close( bool restoreFocus );
@@ -41,6 +45,8 @@ public:
   static LRESULT CALLBACK WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam );
 
 private:
+  // Where the flyout goes beside `preview`, outside the taskbar (TBR-F31).
+  RECT ComputeRect( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar ) const;
   void LayoutEdit();
 
   HWND m_hwnd = NULL;

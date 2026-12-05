@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | TBR-SPEC |
-| **Status** | Active — created 2026-10-06. TBR-F01–F04 reverse-engineered from shipping source; TBR-F10–F13 (taskbar kept shown while running, show-once Widgets hint) added the same day; AC-3–AC-7 verified manually 2026-10-07. Phase 1 of the taskbar-geometry work (any edge, Regular/Thin tiers, vertical stack, dynamic width, edge-aware category window, live relayout — TBR-F20–F23, F30, F40, N03; TBR-F01/F02 amended) added 2026-10-11; its ACs verified manually 2026-10-11. Phase 2 (input flyout placement, touch keyboard beside it — TBR-F31/F32; TBR-F21/F22 amended) added 2026-10-11, AC-16/AC-17 verified the same day |
-| **Version** | 1.2 (2026-10-11) |
+| **Status** | Active — created 2026-10-06. TBR-F01–F04 reverse-engineered from shipping source; TBR-F10–F13 (taskbar kept shown while running, show-once Widgets hint) added the same day; AC-3–AC-7 verified manually 2026-10-07. Phase 1 of the taskbar-geometry work (any edge, Regular/Thin tiers, vertical stack, dynamic width, edge-aware category window, live relayout — TBR-F20–F23, F30, F40, N03; TBR-F01/F02 amended) added 2026-10-11; its ACs verified manually 2026-10-11. Phase 2 (input flyout placement, touch keyboard beside it — TBR-F31/F32; TBR-F21/F22 amended) added 2026-10-11, AC-16/AC-17 verified the same day; an open input flyout moved along on a relayout instead of closed (TBR-F31/F40 amended, settings.spec.md SET-F63) 2026-12-04 |
+| **Version** | 1.3 (2026-12-04) |
 | **REQ prefix** | `TBR-F##` (functional), `TBR-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`src/MainWindow.cpp`](../../src/MainWindow.cpp) (`Create`, `ComputeBarRect`, `UpdateTaskbarControlsPosition`, `UpdateTaskbarFonts`, `UpdateCategoryButtonText`, `RelayoutIfTaskbarChanged`, `EnsureTaskbarShown`, `RestoreTaskbarAutoHide`, `ShowWidgetsHintOnce`, Z-order timers, `LowLevelMouseProc`), [`src/CategoryWindow.cpp`](../../src/CategoryWindow.cpp) (`PositionNextToBar`, `PlaceNextToBar`, `AutoResizeWindow`), taskbar helpers in [`src/utils.cpp`](../../src/utils.cpp) (`GetTaskbarGeometry`, `TaskbarWindowsChanged`), `\LastRun` flags in [`src/RegistryManager.cpp`](../../src/RegistryManager.cpp) |
@@ -257,7 +257,9 @@ setting.
   the preview, as wide as the bar but at least 480 px; right of a left taskbar
   and left of a right one, its top 6 px above the preview, 420 px wide; three
   lines of the edit's font tall. It is topmost and may cover the category
-  window while open.
+  window while open. An open flyout SHALL be moved to this place again,
+  still open, whenever the bar is laid out again (TBR-F40, settings.spec.md
+  SET-F63). *(Amended 2026-12-04: it was closed.)*
 - **TBR-F32 [Done]** THE touch keyboard (settings.spec.md SET-F40) SHALL open
   beside the input flyout on the side away from the taskbar — above it for a
   bottom taskbar, below for a top one (left edges aligned), right of it for a
@@ -271,7 +273,7 @@ setting.
   that trigger it), on `WM_SETTINGCHANGE` and `WM_DISPLAYCHANGE`, and on
   `TaskbarCreated` (Explorer restarted, which also refreshes the mouse hook's
   taskbar handle). Controls SHALL be moved, never recreated, so the typed text
-  and focus survive. A change of the quick access setting re-lays the bar out
+  and focus survive; an open input flyout follows them (TBR-F31). A change of the quick access setting re-lays the bar out
   too (its minimum width changes).
 
 ### 6.7 Non-functional
@@ -528,7 +530,7 @@ pre-existing C4244 warnings in `CategoryWindow.cpp` / `utils.cpp`
 | Edge-aware arrow | ✅ Done | TBR-F23; AC-10/AC-11 |
 | Category window placement | ✅ Done | TBR-F30, CAT-F43; follows alignment changes unless dragged; AC-12/AC-15 verified 2026-10-11 |
 | Live relayout | ✅ Done | TBR-F40/N03; AC-14 verified 2026-10-11 |
-| Input flyout placement | ✅ Done | TBR-F31; AC-16 verified 2026-10-11 |
+| Input flyout placement | ✅ Done | TBR-F31; AC-16 verified 2026-10-11; moved along on a relayout since 2026-12-04 (settings.spec.md AC-16) |
 | Touch keyboard beside the flyout | ✅ Done | TBR-F32; AC-17 verified 2026-10-11 |
 | Z-order recovery | ✅ Done | TBR-F03/F04; timers + mouse hook |
 | Keep taskbar shown (auto-hide off, restore on exit, crash-safe flag) | ✅ Done | TBR-F10–F12; AC-3–AC-6 verified manually 2026-10-07 |

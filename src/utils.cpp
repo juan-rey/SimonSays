@@ -23,6 +23,8 @@
 #include <cstring>
 #include <commdlg.h>
 #include <shlobj.h> // Required for SHGetKnownFolderPath
+#include <shlwapi.h> // AssocQueryString: is SimonSays Gaze's protocol registered (SET-F40)
+#pragma comment( lib, "shlwapi.lib" )
 #include "miniz.h"  // Single-file Zip library used for the .ssz bundle format
 #include "BoardStyle.h" // board title -> resource subfolder derivation
 #include "MessageDialog.h" // ShowLocalizedMessageBox (LOC-F31)
@@ -2121,6 +2123,48 @@ static void PositionTouchKeyboard( HWND hwndNear, SIZE alignment, int margin )
   SetCursorPos( x + ( kbWidth / 2 ), y + ( kbHeight / 2 ) ); // Move cursor to the center of the keyboard for better touch experience
   SetWindowPos( hKeyboard, NULL, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE );
   ShowWindow( hKeyboard, SW_SHOWNA );
+}
+
+// SimonSays Gaze's protocol (its integration.spec.md, section 10).
+static const wchar_t * GAZE_KEYBOARD_SCHEME = L"simonsays-gaze";
+
+bool IsGazeKeyboardAvailable()
+{
+  // The program Windows would start for the protocol; none when no handler
+  // is registered, and a stale one (the program moved or deleted) counts as
+  // none.
+  wchar_t program[ MAX_PATH * 2 ] = {};
+  DWORD length = ARRAYSIZE( program );
+  if( FAILED( AssocQueryString( ASSOCF_IS_PROTOCOL | ASSOCF_NOTRUNCATE, ASSOCSTR_EXECUTABLE, GAZE_KEYBOARD_SCHEME, L"open", program, &length ) ) )
+    return false;
+  const DWORD attributes = GetFileAttributes( program );
+  return attributes != INVALID_FILE_ATTRIBUTES && !( attributes & FILE_ATTRIBUTE_DIRECTORY );
+}
+
+void ShowGazeKeyboard( HWND hwndAvoid )
+{
+  // SimonSays is DPI-unaware and SimonSays Gaze is not: the rectangle is read
+  // as a per-monitor-aware thread sees it, in physical pixels.
+  std::wstring uri = std::wstring( GAZE_KEYBOARD_SCHEME ) + L":show-keyboard";
+  RECT rc = {};
+  BOOL haveRect = FALSE;
+  if( hwndAvoid )
+  {
+    DPI_AWARENESS_CONTEXT previous = SetThreadDpiAwarenessContext( DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 );
+    haveRect = GetWindowRect( hwndAvoid, &rc );
+    if( previous )
+      SetThreadDpiAwarenessContext( previous );
+  }
+  if( haveRect && rc.right > rc.left && rc.bottom > rc.top )
+    uri += L"?avoid=" + std::to_wstring( rc.left ) + L"," + std::to_wstring( rc.top ) + L"," +
+      std::to_wstring( rc.right ) + L"," + std::to_wstring( rc.bottom );
+  ShellExecute( NULL, L"open", uri.c_str(), NULL, NULL, SW_SHOWNORMAL );
+}
+
+void HideGazeKeyboard()
+{
+  const std::wstring uri = std::wstring( GAZE_KEYBOARD_SCHEME ) + L":hide-keyboard";
+  ShellExecute( NULL, L"open", uri.c_str(), NULL, NULL, SW_SHOWNORMAL );
 }
 
 void ShowTouchKeyboard( HWND hwndNear, SIZE alignment, int margin )

@@ -57,11 +57,8 @@ bool InputFlyout::Create( HINSTANCE hInstance, HWND hwndOwner )
   return true;
 }
 
-void InputFlyout::Open( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar, HWND restoreTo )
+RECT InputFlyout::ComputeRect( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar ) const
 {
-  if( !m_hwnd || !m_hEdit ) return;
-  m_hwndRestore = restoreTo;
-
   // Height: INPUT_FLYOUT_LINES lines of the edit's font, plus its client edge
   // and the margins.
   int lineHeight = 16;
@@ -93,14 +90,33 @@ void InputFlyout::Open( const RECT & preview, const RECT & bar, const TaskbarGeo
   }
   x = max( (int) work.left, min( x, (int) work.right - width ) );
   y = max( (int) work.top, min( y, (int) work.bottom - height ) );
+  return { x, y, x + width, y + height };
+}
 
-  SetWindowPos( m_hwnd, HWND_TOPMOST, x, y, width, height, SWP_SHOWWINDOW );
+void InputFlyout::Open( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar, HWND restoreTo )
+{
+  if( !m_hwnd || !m_hEdit ) return;
+  m_hwndRestore = restoreTo;
+
+  const RECT rc = ComputeRect( preview, bar, taskbar );
+  SetWindowPos( m_hwnd, HWND_TOPMOST, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top, SWP_SHOWWINDOW );
   LayoutEdit();
   SetForegroundWindow( m_hwnd );
   SetFocus( m_hEdit );
   const int length = GetWindowTextLength( m_hEdit );
   SendMessage( m_hEdit, EM_SETSEL, length, length );
   SendMessage( m_hEdit, EM_SCROLLCARET, 0, 0 );
+}
+
+void InputFlyout::Follow( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar )
+{
+  if( !IsOpen() || !m_hEdit ) return;
+  const RECT rc = ComputeRect( preview, bar, taskbar );
+  RECT now;
+  GetWindowRect( m_hwnd, &now );
+  if( EqualRect( &rc, &now ) ) return;
+  // No activation and no focus change: the caret stays where it was.
+  SetWindowPos( m_hwnd, HWND_TOPMOST, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top, SWP_NOACTIVATE );
 }
 
 void InputFlyout::Close( bool restoreFocus )
@@ -143,6 +159,13 @@ LRESULT CALLBACK InputFlyout::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, L
       // Clicking anywhere else closes it; the focus goes where the user clicked.
       if( LOWORD( wParam ) == WA_INACTIVE && IsWindowVisible( hwnd ) )
         ShowWindow( hwnd, SW_HIDE );
+      break;
+
+    case WM_SHOWWINDOW:
+      // However it closes (Enter, Esc, a click elsewhere), the owner hears
+      // of it: it may have asked SimonSays Gaze for its keyboard (SET-F40).
+      if( !wParam && pThis->m_hwndOwner )
+        PostMessage( pThis->m_hwndOwner, WM_INPUT_FLYOUT_HIDDEN, 0, 0 );
       break;
 
     case WM_SIZE:
