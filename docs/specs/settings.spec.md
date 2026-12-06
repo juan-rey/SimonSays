@@ -715,8 +715,9 @@ Reverse-engineered from shipping behavior; **[Pass]** reflects the code path.
   back `hello world`; `Esc` while speaking closed the flyout and returned to
   the other app with the speech still going. An earlier run, before the undo
   rule in SET-F64, had `Ctrl + Z` bring back `hello worlds`, the text from
-  before the `Backspace`.)*
-- **AC-18 (SET-F62, SET-F64, BTN-F95) [Pending]** Opening the flyout
+  before the `Backspace`. By hand 2026-12-06, a dwell on `Enter` on SimonSays
+  Gaze's keyboard said the text once (the developer).)*
+- **AC-18 (SET-F62, SET-F64, BTN-F95) [Pass]** Opening the flyout
   selects the whole text after it was spoken by `Enter`, by `Play` or by a
   phrase spoken on selection; nothing is selected and the caret is where it
   was for a draft not yet spoken (closed by a click elsewhere), for a caret
@@ -736,7 +737,10 @@ Reverse-engineered from shipping behavior; **[Pass]** reflects the code path.
   click on `Play` while it spoke stopped it with the flyout still in front
   and typed in; a click on the preview from another app opened it in front
   with the focus in its box. On the build before this change the flyout hid
-  during a click on the preview. Dwell is left to the developer.)*
+  during a click on the preview. Confirmed by the developer by hand
+  2026-12-06: dwell on the preview left the flyout open with the caret
+  where it was, and dwell on `Play` stopped the speech with the flyout still
+  open.)*
 - **AC-19 (SET-F67) [Pass]** While the flyout's text is being spoken,
   pressing and releasing `Ctrl` alone stops it, and what is queued behind it;
   `Ctrl + Z`, `Ctrl + Home` and `Ctrl + Enter` do not stop anything; `Ctrl`
@@ -765,7 +769,7 @@ authoring pass).
 | Quick access buttons + toggle | ✅ Done | SET-F50/F51; live apply via `RelayoutIfTaskbarChanged`; side-by-side layout on thin/side taskbars verified 2026-10-11 (taskbar.spec.md AC-9/AC-11) |
 | Input box: wrapping + folded paste | ✅ Done | SET-F60/F61; measured in the shipping build 2026-09-25 (style, wrap, scrollbar, visible text); look and feel confirmed by the developer inside the input flyout 2026-10-11 (AC-7) |
 | Input flyout + bar preview | ✅ Done | SET-F62/F63; AC-8 verified 2026-10-11; follows a relayout instead of closing, 2026-12-04 (AC-16) |
-| `Enter` keeps the flyout open; spoken mark; `Ctrl` stops | ⚠️ Done* | SET-F62 to SET-F67, 2026-12-05; AC-17 and AC-19 scripted; AC-18 scripted except dwell on the preview and `Play` |
+| `Enter` keeps the flyout open; spoken mark; `Ctrl` stops | ✅ Done | SET-F62 to SET-F67, 2026-12-05; AC-17 to AC-19 scripted 2026-12-05; AC-18's dwell clause confirmed by the developer 2026-12-06 |
 | Window/dialog move | ✅ Done | drag |
 | Sound output device + Listen settings | ✅ Done | SET-F15/F16; engine routing verified with a real VB-Cable signal test (sound.spec.md AC-9); dialog confirmed in-app 2026-10-14 (AC-9) |
 | Settings Help button + F1 | ✅ Done | SET-F17; 18 languages; AC-11 verified manually 2026-10-14 |
