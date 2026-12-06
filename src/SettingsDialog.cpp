@@ -217,6 +217,9 @@ static void UpdateSettingsDialogLocalization( HWND hDlg, const std::wstring & la
   }
 }
 
+// SET-F50: posted when the dialog shows, see WM_SHOWWINDOW below.
+#define WM_SETTINGS_TAKE_FOREGROUND ( WM_APP + 1 )
+
 static INT_PTR CALLBACK SettingsDialogProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam )
 {
   SettingsDialogContext * ctx = nullptr;
@@ -577,6 +580,20 @@ static INT_PTR CALLBACK SettingsDialogProc( HWND hDlg, UINT message, WPARAM wPar
         }
         break;
       }
+
+      case WM_SHOWWINDOW:
+        // SET-F50: in front with the keyboard focus also when opened by gaze
+        // from another app. Posted, so it runs once the dialog is on screen
+        // (a move sent before the dialog was built did not bring it in front).
+        // Only when it opens (lParam 0), not when its owner is restored.
+        if( wParam && lParam == 0 )
+          PostMessage( hDlg, WM_SETTINGS_TAKE_FOREGROUND, 0, 0 );
+        break;
+
+      case WM_SETTINGS_TAKE_FOREGROUND:
+        if( IsWindowVisible( hDlg ) && GetForegroundWindow() != hDlg )
+          TakeForeground( hDlg );
+        return TRUE;
 
       case WM_HELP:
         // F1 while the modal dialog is open (the main window's accelerator can't see it).

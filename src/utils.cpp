@@ -2298,8 +2298,10 @@ void SimulateNonActivatingClickOnWindow( HWND hwnd )
 // with no input at all, so with another app in front SetForegroundWindow fails
 // and the window shows without the keyboard focus. One mouse move of no
 // distance first makes SimonSays the app that sent the last input; the cursor
-// stays where it is. Nothing is sent while one of our windows is in front (a
-// click on it, the keyboard).
+// stays where it is. The permission does not last (a move sent before
+// Settings was built did not bring it in front), so call this once the window
+// is on screen (SET-F50). Nothing is sent while one of our windows is in front
+// (a click on it, the keyboard).
 bool TakeForeground( HWND hwnd )
 {
   HWND hwndForeground = GetForegroundWindow();

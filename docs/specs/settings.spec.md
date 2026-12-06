@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | SET-SPEC |
-| **Status** | Active — reverse-engineered from shipping source (2026-07-10); main-window quick access buttons (SET-F50/F51/N04) added 2026-09-20; input box made a wrapping multiline box with folded paste (SET-F60/F61) 2026-09-25; quick access buttons placed side by side on thin and side taskbars (SET-F50, taskbar.spec.md TBR-F21/F22) 2026-10-11; input box moved into a flyout opened from a preview in the bar (SET-F62/F63, SET-F40/F61 amended) 2026-10-11; sound output device + Listen settings button (SET-F15/F16, SET-F01/F11 amended) 2026-10-13; Help button + F1 in the dialog (SET-F17) 2026-10-14; dialog code moved out of `MainWindow.cpp` into `SettingsDialog.cpp` 2026-10-14 (no behavior change); quick access setting renamed `Show quick access buttons and menu` and now also gates the category window's right-click menu (SET-F51 amended), Exit asks for confirmation (SET-F33) 2026-10-30; SimonSays Gaze's keyboard in place of the touch keyboard when it is installed (SET-F40 amended) 2026-12-04; a relayout moves an open input flyout instead of closing it (SET-F63 amended) 2026-12-04; `Enter` keeps the input flyout open with the spoken text selected, opening keeps a draft's caret, `Ctrl` alone stops the speech (SET-F62/F63 amended, SET-F64 to SET-F67) 2026-12-05 |
-| **Version** | 1.9 (2026-12-05) |
+| **Status** | Active — reverse-engineered from shipping source (2026-07-10); main-window quick access buttons (SET-F50/F51/N04) added 2026-09-20; input box made a wrapping multiline box with folded paste (SET-F60/F61) 2026-09-25; quick access buttons placed side by side on thin and side taskbars (SET-F50, taskbar.spec.md TBR-F21/F22) 2026-10-11; input box moved into a flyout opened from a preview in the bar (SET-F62/F63, SET-F40/F61 amended) 2026-10-11; sound output device + Listen settings button (SET-F15/F16, SET-F01/F11 amended) 2026-10-13; Help button + F1 in the dialog (SET-F17) 2026-10-14; dialog code moved out of `MainWindow.cpp` into `SettingsDialog.cpp` 2026-10-14 (no behavior change); quick access setting renamed `Show quick access buttons and menu` and now also gates the category window's right-click menu (SET-F51 amended), Exit asks for confirmation (SET-F33) 2026-10-30; SimonSays Gaze's keyboard in place of the touch keyboard when it is installed (SET-F40 amended) 2026-12-04; a relayout moves an open input flyout instead of closing it (SET-F63 amended) 2026-12-04; `Enter` keeps the input flyout open with the spoken text selected, opening keeps a draft's caret, `Ctrl` alone stops the speech (SET-F62/F63 amended, SET-F64 to SET-F67) 2026-12-05; the input flyout and Settings, opened by gaze while another app is in front, come in front with the keyboard focus (SET-F62, SET-F50 amended) 2026-12-06 |
+| **Version** | 1.10 (2026-12-06) |
 | **REQ prefix** | `SET-F##` (functional), `SET-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`src/SettingsDialog.cpp`](../../src/SettingsDialog.cpp) (the dialog: `ShowSettingsDialog`, `SettingsDialogProc`), [`src/MainWindow.cpp`](../../src/MainWindow.cpp) (`MainWindow::ShowSettingsDialog` apply path, tray menu), `Settings` in [`include/stdafx.h`](../../include/stdafx.h) |
@@ -277,10 +277,17 @@ implemented in the current source and tagged **[Done]** accordingly.
   [`taskbar.spec.md`](taskbar.spec.md) TBR-F21/F22): 📂 **open a board**, which opens the import dialog with the boards
   folder as its initial directory (→ [`import-export.spec.md`](import-export.spec.md)
   PORT-F40), and ⚙️ **Settings**, which opens the Settings dialog (the `F2`
-  action). They are `SSButton`s drawn with a centered emoji, no border, and a
-  fully rounded corner radius (→ [`ssbutton.spec.md`](ssbutton.spec.md)).
+  action) in front with the keyboard focus — also when it is fired by gaze
+  while another app is in front, as for the input flyout (SET-F62): once the
+  dialog is on screen, SimonSays sends a mouse move of no distance and brings
+  it to the front (`TakeForeground`). They are `SSButton`s drawn with a
+  centered emoji, no border, and a fully rounded corner radius
+  (→ [`ssbutton.spec.md`](ssbutton.spec.md)).
   *(Amended 2026-10-11: side by side where two stacked 20 px buttons do not fit
-  the taskbar's height.)*
+  the taskbar's height.)* *(Amended 2026-12-06 at the developer's request:
+  Settings opened by gaze while another app was in front showed on top but
+  without the keyboard focus, so keys went to the other app. The help it
+  opens already came in front, so it needed nothing.)*
 - **SET-F51 [Done]** THE Settings dialog SHALL expose a **`Show quick access
   buttons and menu`** toggle (default **on**, persisted as `Show Quick Access Buttons` →
   [`persistence.spec.md`](persistence.spec.md) §9.1). WHILE it is off THE SYSTEM
@@ -776,6 +783,20 @@ Reverse-engineered from shipping behavior; **[Pass]** reflects the code path.
   checks (AC-17 to AC-19) passed again. Confirmed by gaze by the developer
   2026-12-06: with another app in front, a dwell on the preview opened the
   flyout with the focus in its box.)*
+- **AC-21 (SET-F50) [Pending]** With another app in front that had the
+  user's last input, ⚙️ fired with no input to SimonSays — as a gaze dwell
+  fires it — opens Settings in front with the keyboard focus in it, so `Esc`
+  closes it; its **Help** still opens the help page in front. By gaze, with
+  another app in front, the same holds. *(Scripted 2026-12-06 on
+  `Release\SimonSays.exe`, with the test's window in front after a click on
+  it and ⚙️ fired by a posted `BN_CLICKED`, as a gaze dwell fires it: Settings
+  showed after 188 ms and was in front 30 ms later, it was the window seen at
+  its centre, the focus was in it, and `Esc` closed it. Its **Help**, fired
+  the same way, brought the help page in front in the browser 280 ms later.
+  The build before the fix showed Settings on top after 186 ms but never
+  brought it in front. A first try, which sent the move before the dialog was
+  built, did not bring it in front either; the dialog now asks for the front
+  once it is on screen. By gaze still to check.)*
 
 Build gate: Debug **and** Release Win32 compile clean (no code change in this
 authoring pass).
@@ -797,6 +818,7 @@ authoring pass).
 | Input flyout + bar preview | ✅ Done | SET-F62/F63; AC-8 verified 2026-10-11; follows a relayout instead of closing, 2026-12-04 (AC-16) |
 | `Enter` keeps the flyout open; spoken mark; `Ctrl` stops | ✅ Done | SET-F62 to SET-F67, 2026-12-05; AC-17 to AC-19 scripted 2026-12-05; AC-18's dwell clause confirmed by the developer 2026-12-06 |
 | Flyout opened by gaze from another app gets the focus | ✅ Done | SET-F62 (`TakeForeground`), 2026-12-06; AC-20 scripted, and confirmed by gaze by the developer 2026-12-06 |
+| Settings opened by gaze from another app gets the focus | ⚠️ Done\* | SET-F50 (`TakeForeground` once the dialog is on screen), 2026-12-06; AC-21 scripted 2026-12-06, by gaze still to check |
 | Window/dialog move | ✅ Done | drag |
 | Sound output device + Listen settings | ✅ Done | SET-F15/F16; engine routing verified with a real VB-Cable signal test (sound.spec.md AC-9); dialog confirmed in-app 2026-10-14 (AC-9) |
 | Settings Help button + F1 | ✅ Done | SET-F17; 18 languages; AC-11 verified manually 2026-10-14 |
@@ -812,10 +834,11 @@ authoring pass).
   **Listen settings...** button only opens the Windows dialog where the user
   does it (SET-F16). Windows cannot open one device's Properties directly, so
   the user still selects the cable on the Recording tab.
-- Opening the flyout by gaze while an app running as administrator is in
-  front is untested: Windows may block the mouse move that lets SimonSays take
-  the foreground (SET-F62), and the flyout would then show without the
-  keyboard focus. A click on the preview gives it the focus.
+- Opening the flyout or Settings by gaze while an app running as
+  administrator is in front is untested: Windows may block the mouse move
+  that lets SimonSays take the foreground (SET-F50, SET-F62), and the window
+  would then show without the keyboard focus. A click on the preview gives
+  the flyout the focus.
 - `Enter` on a text that is still being spoken does nothing (SET-F65): to
   start it again from the beginning, stop it first (`Ctrl`, or `Play`).
 - While the flyout is open, a click on `Categories`, 📂 or ⚙️ closes it, as
