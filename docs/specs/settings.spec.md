@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | SET-SPEC |
-| **Status** | Active — reverse-engineered from shipping source (2026-07-10); main-window quick access buttons (SET-F50/F51/N04) added 2026-09-20; input box made a wrapping multiline box with folded paste (SET-F60/F61) 2026-09-25; quick access buttons placed side by side on thin and side taskbars (SET-F50, taskbar.spec.md TBR-F21/F22) 2026-10-11; input box moved into a flyout opened from a preview in the bar (SET-F62/F63, SET-F40/F61 amended) 2026-10-11; sound output device + Listen settings button (SET-F15/F16, SET-F01/F11 amended) 2026-10-13; Help button + F1 in the dialog (SET-F17) 2026-10-14; dialog code moved out of `MainWindow.cpp` into `SettingsDialog.cpp` 2026-10-14 (no behavior change); quick access setting renamed `Show quick access buttons and menu` and now also gates the category window's right-click menu (SET-F51 amended), Exit asks for confirmation (SET-F33) 2026-10-30; SimonSays Gaze's keyboard in place of the touch keyboard when it is installed (SET-F40 amended) 2026-12-04; a relayout moves an open input flyout instead of closing it (SET-F63 amended) 2026-12-04 |
-| **Version** | 1.8 (2026-12-04) |
+| **Status** | Active — reverse-engineered from shipping source (2026-07-10); main-window quick access buttons (SET-F50/F51/N04) added 2026-09-20; input box made a wrapping multiline box with folded paste (SET-F60/F61) 2026-09-25; quick access buttons placed side by side on thin and side taskbars (SET-F50, taskbar.spec.md TBR-F21/F22) 2026-10-11; input box moved into a flyout opened from a preview in the bar (SET-F62/F63, SET-F40/F61 amended) 2026-10-11; sound output device + Listen settings button (SET-F15/F16, SET-F01/F11 amended) 2026-10-13; Help button + F1 in the dialog (SET-F17) 2026-10-14; dialog code moved out of `MainWindow.cpp` into `SettingsDialog.cpp` 2026-10-14 (no behavior change); quick access setting renamed `Show quick access buttons and menu` and now also gates the category window's right-click menu (SET-F51 amended), Exit asks for confirmation (SET-F33) 2026-10-30; SimonSays Gaze's keyboard in place of the touch keyboard when it is installed (SET-F40 amended) 2026-12-04; a relayout moves an open input flyout instead of closing it (SET-F63 amended) 2026-12-04; `Enter` keeps the input flyout open with the spoken text selected, opening keeps a draft's caret, `Ctrl` alone stops the speech (SET-F62/F63 amended, SET-F64 to SET-F67) 2026-12-05 |
+| **Version** | 1.9 (2026-12-05) |
 | **REQ prefix** | `SET-F##` (functional), `SET-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`src/SettingsDialog.cpp`](../../src/SettingsDialog.cpp) (the dialog: `ShowSettingsDialog`, `SettingsDialogProc`), [`src/MainWindow.cpp`](../../src/MainWindow.cpp) (`MainWindow::ShowSettingsDialog` apply path, tray menu), `Settings` in [`include/stdafx.h`](../../include/stdafx.h) |
@@ -348,20 +348,39 @@ implemented in the current source and tagged **[Done]** accordingly.
   (window colors, square 1 px border, the bold bar font, left-aligned; one line
   on a horizontal taskbar, two wrapped lines from the top on a vertical one);
   clicking, dwelling on or pressing (`Space`/`Enter`) the preview SHALL open the
-  flyout with the caret at the end of the text. Every change to the text —
+  flyout with the whole text selected WHEN it is spoken (SET-F64), and
+  otherwise with the caret where it was — at the end of a text SimonSays put
+  in (a phrase, the default text) — so a draft is never replaced by the next
+  key. WHILE the flyout is open, clicking or dwelling on the preview SHALL
+  change nothing: the flyout stays open and in front, with its text, caret and
+  selection as they were (a flyout open without the keyboard focus, §17, only
+  gets the focus back); a click on the preview or on `Play` SHALL NOT activate
+  the bar ([`ssbutton.spec.md`](ssbutton.spec.md) BTN-F95). Every change to the text —
   typing, paste, phrase clicks, the default text — SHALL refresh the preview
   (`UpdateInputPreview`; a multiline edit sends no `EN_CHANGE` for
   `WM_SETTEXT`, so the setters call it themselves). The edit's notifications,
-  `Enter` and `Esc` reach the main window through the flyout. Where the flyout
-  opens is owned by [`taskbar.spec.md`](taskbar.spec.md) TBR-F31.
+  `Enter`, `Esc`, `Backspace` (SET-F66) and `Ctrl` alone (SET-F67) reach the
+  main window through the flyout. Where the flyout
+  opens is owned by [`taskbar.spec.md`](taskbar.spec.md) TBR-F31. *(Amended
+  2026-12-05 at the developer's request: the flyout always opened with the
+  caret at the end, so after `Enter` and `Esc` the next words were added to
+  the text just spoken; and a click on the preview while it was open closed
+  and reopened it.)*
 - **SET-F63 [Done]** WHEN `Enter` is pressed in the flyout THE SYSTEM SHALL
-  speak the text, close the flyout and put the keyboard focus on the bar's
-  `Play` button (so `Space` repeats or stops the phrase). `Esc` SHALL close it
-  without speaking and return the focus to the window that was in front before
+  speak the whole text and keep the flyout open with the keyboard focus in
+  the box and the whole text selected (SET-F64): the next character typed
+  starts a new text, `Enter` says the same one again (SET-F65), and SimonSays
+  Gaze's keyboard (SET-F40) stays up. `Esc` SHALL close it
+  without speaking, and without stopping the speech, and return the focus to the window that was in front before
   the user turned to SimonSays (the last other-process foreground window seen
   at a mouse press, or the foreground window when the flyout opened without a
   click), when it still exists. *(Amended 2026-10-11 at the developer's
-  request: `Enter` returned the focus to the previous window too.)* WHEN the flyout loses activation (a click
+  request: `Enter` returned the focus to the previous window too.)* *(Amended
+  2026-12-05 at the developer's request: `Enter` closed the flyout and put
+  the focus on `Play`, so that `Space` repeated or stopped the phrase; each
+  new text then took a click or dwell on the preview, and SimonSays Gaze's
+  keyboard went and came back with every text. `Enter` now repeats and `Ctrl`
+  alone stops, SET-F67.)* WHEN the flyout loses activation (a click
   elsewhere, a dialog) it SHALL close and leave the focus where it went;
   hiding the bar SHALL close it too. WHEN the bar is laid out again
   (TBR-F40) while the flyout is open THE SYSTEM SHALL move the flyout to its
@@ -372,6 +391,47 @@ implemented in the current source and tagged **[Done]** accordingly.
   once after SimonSays starts as its own taskbar button appears, so the
   flyout closed by itself within about 5 s while being typed in.)* The text
   always stays in the box and the preview.
+- **SET-F64 [Done]** WHEN the box's text is queued for speaking — `Enter`
+  (SET-F63), `Play`, or a phrase spoken on selection — THE SYSTEM SHALL mark
+  it **spoken** and select all of it, and the box's undo SHALL start there,
+  so that `Ctrl + Z` after typing over it brings it back as it was spoken.
+  Any change to the text — typing, paste,
+  undo, a phrase loaded without speaking, the default text — SHALL clear the
+  mark; stopping the speech part-way SHALL NOT. (`m_inputSpoken`: set in
+  `PlayCurrentText`, which also empties the edit's undo, cleared on
+  `EN_CHANGE` and in `SetInputText`, which also
+  puts the caret at the end of a text SimonSays puts in.) *(Added 2026-12-05:
+  one key may only replace text that has already been said, so a draft typed
+  slowly by gaze is never lost to the next key, while a text already said
+  makes way for the next one. The edit merges a deletion and the typing that
+  follows it into one undo step, so without the fresh start `Ctrl + Z` after
+  `Backspace` (SET-F66), `Enter` and a new letter brought back the text from
+  before the `Backspace`.)*
+- **SET-F65 [Done]** `Enter` in the flyout SHALL do nothing — nothing is
+  spoken, and what is playing is not stopped — IF the text is empty or only
+  white space, or IF the text is marked spoken (SET-F64) and is still queued
+  or playing (`PlaybackEngine::IsBusy`), so that a double or repeated `Enter`
+  says it once. Only the first `Enter` of a key press SHALL act (its
+  auto-repeat is ignored). `Shift + Enter` and `Ctrl + Enter` SHALL act as
+  `Enter`, and no key SHALL leave a line break in the box (the `LF` that
+  `Ctrl + Enter` types is dropped with `Enter`'s `CR`). `Play` and a phrase
+  spoken on selection SHALL ignore blank text as well. *(Added 2026-12-05.
+  With the focus staying in the box, a held or double-fired `Enter` would
+  queue the text again and again. The build before this change already had
+  three of these faults, scripted 2026-12-05: blank text and `Enter` with
+  `Stop previous playback` on stopped what was playing, `Ctrl + Enter` left
+  a line break in the box, and a held `Enter` restarted the text with every
+  repeat, so a 4.1 s text was cut to 1.0 s.)*
+- **SET-F66 [Done]** WHILE the text is marked spoken and wholly selected,
+  `Backspace` SHALL delete only its last character and leave the caret at the
+  end; any other key keeps its usual effect (a character replaces the text,
+  `Delete` clears it, `Ctrl + Z` undoes). *(Added 2026-12-05: someone who
+  hears a typo should not lose the sentence to fix it.)*
+- **SET-F67 [Done]** WHILE the box has the keyboard focus and speech is
+  queued or playing, pressing and releasing `Ctrl` with no other key, click or
+  wheel in between SHALL stop it, as `Play` does; at any other time it SHALL
+  do nothing. *(Added 2026-12-05: `Space` on `Play` no longer follows `Enter`,
+  and `Ctrl` is the key screen readers use to stop speaking.)*
 
 ### 6.8 Non-functional
 
@@ -554,7 +614,7 @@ Reverse-engineered from shipping behavior; **[Pass]** reflects the code path.
 - **AC-8 (SET-F62/F63, SET-F40) [Pass]** The flyout opens from the preview
   by click, by dwell and by `Tab` + `Space`; typing, paste folding and
   `Ctrl + Z` work in it; `Enter` speaks, closes it and leaves the focus on
-  `Play`; `Esc` closes without speaking and returns the focus to the app you
+  `Play` *(until 2026-12-05; `Enter` is now AC-17's)*; `Esc` closes without speaking and returns the focus to the app you
   were in; a click elsewhere closes it; the preview follows typing and phrase
   clicks; the touch keyboard (when enabled) opens beside the flyout. AC-7 is
   re-checked inside the flyout. *(Verified manually by the developer 2026-10-11,
@@ -631,6 +691,61 @@ Reverse-engineered from shipping behavior; **[Pass]** reflects the code path.
   later) and again after it came back (0.4 s). A move caused by the taskbar
   changing edge or size was not tried, since that changes the user's
   taskbar settings.)*
+- **AC-17 (SET-F63, SET-F65, SET-F66) [Pass]** `Enter` speaks and leaves
+  the flyout open, in front, with the focus in the box and the whole text
+  selected; a letter typed while it is still speaking replaces the text; a
+  second `Enter` on the same text while it is still speaking, and a held
+  `Enter`, say it only once, and `Enter` after it has finished says it
+  again; `Shift + Enter` and `Ctrl + Enter` speak and leave no line break;
+  empty or blank text says nothing and, with `Stop previous playback` on,
+  does not stop what is playing; `Backspace` after speaking removes only the
+  last character, and `Ctrl + Z` after typing over the text brings it back;
+  `Esc` closes the flyout while the speech goes on. *(Scripted 2026-12-05 on
+  `Release\SimonSays.exe` with dwell off and the user's mouse blocked, every
+  clause passed: `Enter` left the flyout open and in front with the focus in
+  the box and the text selected; a letter typed 0.6 s into the speech
+  replaced the text while it went on; a second `Enter` 300 ms in and a held
+  `Enter` (20 repeats) each played the text once (3.74 s and 3.85 s against
+  3.73 s for one `Enter`; twice would be about 7.5 s), and `Enter` after it
+  had finished said it again; `Shift + Enter` and `Ctrl + Enter` spoke and
+  left no line break; an empty and a blank box said nothing and, with
+  `Stop previous playback` on, left the speech playing; `Backspace` after
+  speaking turned `hello worlds` into `hello world` with the caret at the
+  end; typing `a` over the spoken `hello world` and then `Ctrl + Z` brought
+  back `hello world`; `Esc` while speaking closed the flyout and returned to
+  the other app with the speech still going. An earlier run, before the undo
+  rule in SET-F64, had `Ctrl + Z` bring back `hello worlds`, the text from
+  before the `Backspace`.)*
+- **AC-18 (SET-F62, SET-F64, BTN-F95) [Pending]** Opening the flyout
+  selects the whole text after it was spoken by `Enter`, by `Play` or by a
+  phrase spoken on selection; nothing is selected and the caret is where it
+  was for a draft not yet spoken (closed by a click elsewhere), for a caret
+  the user moved, for the default text and for a phrase loaded without
+  speaking. A click on the preview while the flyout is open changes nothing
+  — the flyout never hides, the caret and selection stay — and a click on
+  `Play` while it speaks stops it with the flyout still open and typed in; a
+  click on the preview from another app still opens the flyout in front with
+  the focus in it. By dwell on the preview and on `Play` the same holds.
+  *(Scripted 2026-12-05 on `Release\SimonSays.exe`, last on the build with
+  the undo rule and with the user's mouse blocked; every clause but dwell
+  passed: the flyout opened with the whole text selected after `Enter`,
+  `Play` and a phrase spoken on selection, and with the caret where it was
+  for a draft closed by a click elsewhere, for the default text (at its end)
+  and for a phrase loaded without speaking; clicks on the preview while it
+  was open never hid it and left the caret and selection as they were; a
+  click on `Play` while it spoke stopped it with the flyout still in front
+  and typed in; a click on the preview from another app opened it in front
+  with the focus in its box. On the build before this change the flyout hid
+  during a click on the preview. Dwell is left to the developer.)*
+- **AC-19 (SET-F67) [Pass]** While the flyout's text is being spoken,
+  pressing and releasing `Ctrl` alone stops it, and what is queued behind it;
+  `Ctrl + Z`, `Ctrl + Home` and `Ctrl + Enter` do not stop anything; `Ctrl`
+  alone when nothing is playing does nothing. *(Scripted 2026-12-05 on
+  `Release\SimonSays.exe` with `Stop previous playback` off: `Ctrl + Z`,
+  `Ctrl + Home` and `Ctrl + Enter` 0.5 s into a 6 s text left it playing, the
+  last one queuing a second text; `Ctrl` alone then stopped it, and nothing
+  played 0.4 s or 1.6 s later; `Ctrl` alone with nothing playing left the
+  flyout open and its text as it was.)*
 
 Build gate: Debug **and** Release Win32 compile clean (no code change in this
 authoring pass).
@@ -650,6 +765,7 @@ authoring pass).
 | Quick access buttons + toggle | ✅ Done | SET-F50/F51; live apply via `RelayoutIfTaskbarChanged`; side-by-side layout on thin/side taskbars verified 2026-10-11 (taskbar.spec.md AC-9/AC-11) |
 | Input box: wrapping + folded paste | ✅ Done | SET-F60/F61; measured in the shipping build 2026-09-25 (style, wrap, scrollbar, visible text); look and feel confirmed by the developer inside the input flyout 2026-10-11 (AC-7) |
 | Input flyout + bar preview | ✅ Done | SET-F62/F63; AC-8 verified 2026-10-11; follows a relayout instead of closing, 2026-12-04 (AC-16) |
+| `Enter` keeps the flyout open; spoken mark; `Ctrl` stops | ⚠️ Done* | SET-F62 to SET-F67, 2026-12-05; AC-17 and AC-19 scripted; AC-18 scripted except dwell on the preview and `Play` |
 | Window/dialog move | ✅ Done | drag |
 | Sound output device + Listen settings | ✅ Done | SET-F15/F16; engine routing verified with a real VB-Cable signal test (sound.spec.md AC-9); dialog confirmed in-app 2026-10-14 (AC-9) |
 | Settings Help button + F1 | ✅ Done | SET-F17; 18 languages; AC-11 verified manually 2026-10-14 |
@@ -667,7 +783,12 @@ authoring pass).
   the user still selects the cable on the Recording tab.
 - Opening the flyout by HID dwell (no mouse click) may not bring it to the
   front, because Windows only lets the app that received the last input take
-  the foreground; the flyout then shows without keyboard focus.
+  the foreground; the flyout then shows without keyboard focus. A click on
+  the preview gives it the focus (SET-F62).
+- `Enter` on a text that is still being spoken does nothing (SET-F65): to
+  start it again from the beginning, stop it first (`Ctrl`, or `Play`).
+- While the flyout is open, a click on `Categories`, 📂 or ⚙️ closes it, as
+  any click outside it does; only the preview and `Play` leave it open.
 - The first request to SimonSays Gaze in a run takes about 0.6 s to launch,
   and the window waits meanwhile (`ShellExecute` on the window's thread).
 - Characters typed while the preview has keyboard focus do nothing until the

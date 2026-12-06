@@ -237,6 +237,18 @@ bool PlaybackEngine::IsPlaying() const
   return m_isPlaying;
 }
 
+bool PlaybackEngine::IsBusy()
+{
+  // m_preparing is read before m_isPlaying: the worker sets m_isPlaying first
+  // and clears m_preparing after, so one of the two is always seen.
+  {
+    std::lock_guard<std::mutex> lk( m_incomingMutex );
+    if( !m_incomingQueue.empty() || m_preparing )
+      return true;
+  }
+  return m_isPlaying;
+}
+
 void PlaybackEngine::SetVoiceSettings( const std::wstring & voiceKey, int volume, int rate )
 {
   std::lock_guard<std::mutex> lk( m_settingsMutex );
@@ -401,6 +413,7 @@ void PlaybackEngine::WorkerThread()
       if( m_shutdown ) break;
       tmpQueue.push( m_incomingQueue.front() );
       m_incomingQueue.pop();
+      m_preparing = true; // IsBusy: off the queue, not yet playing
       m_stopRequested = false; // tmpQueue was empty, reset stop requested flag to allow playback to proceed, if we didn't reset it here, the worker thread would consume the new text but then immediately stop playback because stop was requested while there was no text in the queue
     }
     else
@@ -411,6 +424,7 @@ void PlaybackEngine::WorkerThread()
         tmpQueue.push( m_incomingQueue.front() );
         m_incomingQueue.pop();
       }
+      m_preparing = !tmpQueue.empty(); // IsBusy: off the queue, not yet playing
     }
 
     while( !m_shutdown && !m_stopRequested && !tmpQueue.empty() )
@@ -432,6 +446,7 @@ void PlaybackEngine::WorkerThread()
     {
       ResolveOutputDevice();
       m_isPlaying = true;
+      m_preparing = false; // after m_isPlaying, see IsBusy
       PostMessage( m_hwndOwner, WM_PLAYBACK_STARTED, 0, 0 );
 
       if( m_reduceOtherAudioWhenPlaying )
@@ -472,6 +487,7 @@ void PlaybackEngine::WorkerThread()
       m_isPlaying = false;
       PostMessage( m_hwndOwner, WM_PLAYBACK_FINISHED, 0, 0 );
     }
+    m_preparing = false; // nothing to play, or stopped before it started
 
     if( !m_shutdown && m_stopRequested )
     {

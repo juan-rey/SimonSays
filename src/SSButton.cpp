@@ -1925,6 +1925,13 @@ LRESULT CALLBACK SSButton::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
       // ------------------------------------------------------------------
       // Mouse interaction
       // ------------------------------------------------------------------
+    case WM_MOUSEACTIVATE:
+      // BTN-F95: leave the active window, and the focus in it, alone (the
+      // input flyout stays open while its preview or Play is clicked).
+      if( pThis->m_noActivate )
+        return MA_NOACTIVATE;
+      break;
+
     case WM_LBUTTONDOWN:
     case WM_LBUTTONDBLCLK:
       if( IsWindowEnabled( hwnd ) )
@@ -1943,7 +1950,8 @@ LRESULT CALLBACK SSButton::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
           pThis->m_mouseHoldStartTick = GetTickCount();
           SetTimer( hwnd, SSBUTTON_HOLD_TIMER_ID, SSBUTTON_DWELL_INTERVAL, nullptr );
         }
-        ::SetFocus( hwnd );
+        if( !pThis->m_noActivate ) // BTN-F95: SetFocus would activate our window
+          ::SetFocus( hwnd );
         InvalidateRect( hwnd, nullptr, FALSE );
       }
       return 0;

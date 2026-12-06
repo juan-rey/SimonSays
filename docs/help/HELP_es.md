@@ -42,7 +42,7 @@ SimonSays se acerca a la versión 1.0. Antes de ese hito necesita que haya gente
    - La ventana de categorías se abre junto a la barra de tareas, y la flecha del botón `Categorías` indica hacia dónde se abre.
    - Si mueves o cambias el tamaño de la barra de tareas mientras SimonSays está en marcha, la sigue en unos segundos.
 2. Para hablar, puedes:
-   - Hacer clic en el cuadro de texto de la barra (o fijar la mirada en él): se abre un cuadro de entrada más grande junto a la barra de tareas. Escribe el texto y pulsa `Enter` para decirlo; el cuadro se cierra y el foco pasa a `Reproducir>`, así que `Espacio` lo vuelve a decir (o lo detiene). `Esc` cierra el cuadro sin hablar y te devuelve a la ventana que estabas usando; el texto se queda en la barra, donde `Reproducir>` lo vuelve a decir.
+   - Hacer clic en el cuadro de texto de la barra (o fijar la mirada en él): se abre un cuadro de entrada más grande junto a la barra de tareas. Escribe el texto y pulsa `Enter` para decirlo. El cuadro sigue abierto con el texto seleccionado, así que puedes seguir sin más: escribe el texto siguiente (sustituye al que acabas de decir), pulsa `Enter` para volver a decirlo o pulsa `Retroceso` para borrar solo su última letra y corregirla. Pulsa `Ctrl` sin otra tecla para dejar de hablar. `Esc` cierra el cuadro y te devuelve a la ventana que estabas usando, sin detener lo que se está diciendo; el texto se queda en la barra, donde `Reproducir>` lo vuelve a decir. Un texto que aún no has dicho nunca queda seleccionado, así que la siguiente tecla no puede sustituirlo: el cuadro se abre con el cursor donde lo dejaste.
    - Hacer clic en una o varias frases guardadas en la ventana de categorías.
 3. Durante la reproducción, el botón muestra `>` para indicar que está sonando. Puedes pulsarlo de nuevo para detenerlo al instante.
 
@@ -97,7 +97,8 @@ Puedes cambiar las frases predeterminadas o recuperarlas más adelante; consulta
 - `F1`: Abrir la ayuda
 - `F2`: Abrir la configuración
 - `F3`: Configuración de mirada / clic por fijación
-- `Enter`: Decir el texto del cuadro de entrada
+- `Enter`: Decir el texto del cuadro de entrada (el cuadro sigue abierto, con el texto seleccionado)
+- `Ctrl` sin otra tecla, en el cuadro de entrada: Dejar de hablar
 - `Esc`: Ocultar la ventana de categorías
 - `F11` / `Ctrl -`: Alejar el zoom (ventana de categorías)
 - `F12` / `Ctrl +`: Acercar el zoom (ventana de categorías)

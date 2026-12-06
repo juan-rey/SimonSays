@@ -93,7 +93,7 @@ RECT InputFlyout::ComputeRect( const RECT & preview, const RECT & bar, const Tas
   return { x, y, x + width, y + height };
 }
 
-void InputFlyout::Open( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar, HWND restoreTo )
+void InputFlyout::Open( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar, HWND restoreTo, bool selectAll )
 {
   if( !m_hwnd || !m_hEdit ) return;
   m_hwndRestore = restoreTo;
@@ -103,9 +103,19 @@ void InputFlyout::Open( const RECT & preview, const RECT & bar, const TaskbarGeo
   LayoutEdit();
   SetForegroundWindow( m_hwnd );
   SetFocus( m_hEdit );
-  const int length = GetWindowTextLength( m_hEdit );
-  SendMessage( m_hEdit, EM_SETSEL, length, length );
+  // SET-F62: spoken text opens selected, so typing starts a new one; any
+  // other text keeps its caret (the owner puts it at the end when it sets
+  // the text), so a draft is never replaced by the next key.
+  if( selectAll )
+    SendMessage( m_hEdit, EM_SETSEL, 0, -1 );
   SendMessage( m_hEdit, EM_SCROLLCARET, 0, 0 );
+}
+
+void InputFlyout::Activate()
+{
+  if( !IsOpen() || !m_hEdit ) return;
+  SetForegroundWindow( m_hwnd );
+  SetFocus( m_hEdit );
 }
 
 void InputFlyout::Follow( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar )
@@ -162,8 +172,9 @@ LRESULT CALLBACK InputFlyout::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, L
       break;
 
     case WM_SHOWWINDOW:
-      // However it closes (Enter, Esc, a click elsewhere), the owner hears
-      // of it: it may have asked SimonSays Gaze for its keyboard (SET-F40).
+      // However it closes (Esc, a click elsewhere, the bar hiding), the owner
+      // hears of it: it may have asked SimonSays Gaze for its keyboard
+      // (SET-F40), and its preview and Play take activation again (BTN-F95).
       if( !wParam && pThis->m_hwndOwner )
         PostMessage( pThis->m_hwndOwner, WM_INPUT_FLYOUT_HIDDEN, 0, 0 );
       break;
@@ -181,10 +192,13 @@ LRESULT CALLBACK InputFlyout::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, L
     }
 
     // The edit's notifications belong to the bar (EN_CHANGE refreshes the
-    // preview, EN_SETFOCUS shows the touch keyboard), as do Enter and Esc.
+    // preview, EN_SETFOCUS shows the touch keyboard), as do Enter, Esc,
+    // Backspace (SET-F66) and Ctrl alone (SET-F67).
     case WM_COMMAND:
     case WM_EDIT_CONTROL_ENTER_PRESSED:
     case WM_EDIT_CONTROL_ESCAPE_PRESSED:
+    case WM_EDIT_CONTROL_BACKSPACE_PRESSED:
+    case WM_EDIT_CONTROL_STOP_PRESSED:
       if( pThis->m_hwndOwner )
         return SendMessage( pThis->m_hwndOwner, uMsg, wParam, lParam );
       break;

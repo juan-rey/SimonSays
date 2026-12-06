@@ -64,12 +64,25 @@ static bool IsOwnProcessWindow( HWND hwnd )
 #define DWELL_DEVCHANGE_DEBOUNCE 800 // ms — coalesce device-change bursts
 #define DWELL_HYSTERESIS_COUNT 3   // consecutive equal decisions before switching
 
+// SET-F67: Ctrl went down in the input box and no other key since, so its
+// release stops the speech. There is one input box, hence one flag.
+static bool s_ctrlAlone = false;
+
 LRESULT CALLBACK EditSubclassProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
   UINT_PTR uIdSubclass, DWORD_PTR dwRefData )
 {
   switch( uMsg )
   {
     case WM_KEYDOWN:
+      // SET-F67: a first press of Ctrl arms the stop and any other key
+      // disarms it; a Ctrl held down (auto-repeat) leaves it as it is.
+      if( wParam == VK_CONTROL )
+      {
+        if( !( HIWORD( lParam ) & KF_REPEAT ) )
+          s_ctrlAlone = true;
+      }
+      else
+        s_ctrlAlone = false;
       if( wParam == VK_ESCAPE )
       {
         // Closes the input flyout (SET-F63).
@@ -78,21 +91,43 @@ LRESULT CALLBACK EditSubclassProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
       }
       if( wParam == VK_RETURN )
       {
-        // The user pressed Enter!
-        SendMessage( GetParent( hWnd ), WM_EDIT_CONTROL_ENTER_PRESSED, 0, 0 );
-
-        // IMPORTANT: Return 0 to tell Windows "I handled this."
-        // This prevents the annoying "Beep" sound.
+        // Speaks (SET-F63). Only the first Enter of a key press acts: the
+        // auto-repeat of a held Enter would queue the text again (SET-F65).
+        if( !( HIWORD( lParam ) & KF_REPEAT ) )
+          SendMessage( GetParent( hWnd ), WM_EDIT_CONTROL_ENTER_PRESSED, 0, 0 );
+        // Handled either way: the edit never sees Enter, so it does not beep.
         return 0;
       }
       break;
 
-    case WM_CHAR:
-      if( wParam == VK_RETURN || wParam == VK_ESCAPE )
+    case WM_SYSKEYDOWN:
+    case WM_LBUTTONDOWN:
+    case WM_RBUTTONDOWN:
+    case WM_MBUTTONDOWN:
+    case WM_MOUSEWHEEL:
+    case WM_KILLFOCUS:
+      s_ctrlAlone = false; // SET-F67: Ctrl was not pressed alone
+      break;
+
+    case WM_KEYUP:
+      if( wParam == VK_CONTROL && s_ctrlAlone )
       {
-        // This is what stops the "Beep"
-        // We eat the character message so the Edit control never sees it.
+        s_ctrlAlone = false;
+        SendMessage( GetParent( hWnd ), WM_EDIT_CONTROL_STOP_PRESSED, 0, 0 );
+      }
+      break;
+
+    case WM_CHAR:
+      // Enter (CR), Ctrl+Enter (LF) and Esc never reach the edit: Enter
+      // speaks, no key leaves a line break in the box (SET-F65), and the edit
+      // would beep at the others.
+      if( wParam == L'\r' || wParam == L'\n' || wParam == VK_ESCAPE )
         return 0;
+      if( wParam == VK_BACK )
+      {
+        // SET-F66: for spoken text the main window first moves the caret to
+        // the end, so Backspace removes its last character, not all of it.
+        SendMessage( GetParent( hWnd ), WM_EDIT_CONTROL_BACKSPACE_PRESSED, 0, 0 );
       }
       break;
 
@@ -403,6 +438,15 @@ void MainWindow::OpenInputFlyout()
 {
   if( !m_inputFlyout || !m_previewButton.IsValid() )
     return;
+  // SET-F62: a second click or dwell on the preview changes nothing, except
+  // that a flyout open without the focus (opened by HID dwell, see the known
+  // limitations in settings.spec.md) gets it.
+  if( m_inputFlyout->IsOpen() )
+  {
+    if( GetForegroundWindow() != m_inputFlyout->GetHwnd() )
+      m_inputFlyout->Activate();
+    return;
+  }
   RECT rcPreview, rcBar;
   m_previewButton.GetWindowRect( rcPreview );
   GetWindowRect( m_hwnd, &rcBar );
@@ -410,7 +454,12 @@ void MainWindow::OpenInputFlyout()
   HWND restoreTo = GetForegroundWindow();
   if( !restoreTo || IsOwnProcessWindow( restoreTo ) )
     restoreTo = g_hwndForeignForeground;
-  m_inputFlyout->Open( rcPreview, rcBar, m_taskbar, restoreTo );
+  // Spoken text opens selected, so typing starts a new one (SET-F62/F64).
+  m_inputFlyout->Open( rcPreview, rcBar, m_taskbar, restoreTo, m_inputSpoken );
+  // While it is open, a click on the preview or on Play leaves it open and
+  // typed in (SET-F62, BTN-F95); WM_INPUT_FLYOUT_HIDDEN turns this off.
+  m_previewButton.SetNoActivate( true );
+  m_playButton.SetNoActivate( true );
 }
 
 void MainWindow::UpdateTaskbarUI()
@@ -478,8 +527,35 @@ void MainWindow::PlayCurrentText()
 {
   if( !m_hEditControl || !m_playbackEngine ) return;
   std::wstring text = ReadEditControlText( m_hEditControl );
-  if( !text.empty() )
-    m_playbackEngine->QueueText( text, m_settings.stopPreviousPlayback );
+  // SET-F65: empty or blank text says nothing, and does not stop what is
+  // playing either (QueueText would, with "stop previous playback" on).
+  std::wstring trimmed = text;
+  trim( trimmed );
+  if( trimmed.empty() ) return;
+  m_playbackEngine->QueueText( text, m_settings.stopPreviousPlayback );
+  // SET-F64: spoken now, and selected, so the next key typed starts a new
+  // text and Enter says this one again. Undo starts here: the edit merges a
+  // Backspace and the typing that follows it into one undo step, so Ctrl+Z
+  // after typing over the text would bring back the text from before the
+  // Backspace instead of the one just spoken.
+  m_inputSpoken = true;
+  SendMessage( m_hEditControl, EM_EMPTYUNDOBUFFER, 0, 0 );
+  SendMessage( m_hEditControl, EM_SETSEL, 0, -1 );
+  SendMessage( m_hEditControl, EM_SCROLLCARET, 0, 0 );
+}
+
+// SET-F62/F64: the text SimonSays puts in the box (a phrase, the default
+// text) is not spoken yet and leaves the caret at its end; WM_SETTEXT alone
+// would put the caret at the start.
+void MainWindow::SetInputText( const std::wstring & text )
+{
+  if( !m_hEditControl ) return;
+  SetWindowText( m_hEditControl, text.c_str() );
+  m_inputSpoken = false;
+  const int length = GetWindowTextLength( m_hEditControl );
+  SendMessage( m_hEditControl, EM_SETSEL, length, length );
+  UpdateWindow( m_hEditControl );
+  UpdateInputPreview();
 }
 
 void MainWindow::AddTextToEditControl( const std::wstring & text )
@@ -496,9 +572,7 @@ void MainWindow::AddTextToEditControl( const std::wstring & text )
 void MainWindow::SetEditControlText( const std::wstring & text )
 {
   if( !m_hEditControl ) return;
-  SetWindowText( m_hEditControl, text.c_str() );
-  UpdateWindow( m_hEditControl );
-  UpdateInputPreview();
+  SetInputText( text );
   if( m_settings.speakDirectlyWhenClickingPhrase )
   {
     PlayCurrentText();
@@ -818,6 +892,7 @@ LRESULT CALLBACK MainWindow::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LP
         {
           if( wmId == IDC_EDIT_PHRASE )
           {
+            pThis->m_inputSpoken = false; // SET-F64: any change clears the mark
             pThis->UpdateTaskbarUI();
           }
         }
@@ -1118,13 +1193,35 @@ LRESULT CALLBACK MainWindow::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LP
 
       case WM_EDIT_CONTROL_ENTER_PRESSED:
       {
-        // Speak, close the flyout and leave the focus on Play, so the phrase
-        // can be repeated or stopped from the keyboard (SET-F63).
-        pThis->PlayCurrentText();
-        if( pThis->m_inputFlyout )
-          pThis->m_inputFlyout->Close( false );
-        SetForegroundWindow( hwnd );
-        pThis->m_playButton.SetFocus();
+        // Speak and stay: the flyout keeps the focus and the text ends up
+        // selected, so the next text can be typed at once (SET-F63). The same
+        // text still queued or playing is not queued again, so a double
+        // Enter says it once (SET-F65); blank text is left to PlayCurrentText.
+        if( !( pThis->m_inputSpoken && pThis->m_playbackEngine && pThis->m_playbackEngine->IsBusy() ) )
+          pThis->PlayCurrentText();
+      }
+      break;
+
+      case WM_EDIT_CONTROL_BACKSPACE_PRESSED:
+      {
+        // SET-F66: spoken text is selected so typing replaces it; Backspace
+        // fixes its end instead of erasing it all.
+        if( pThis->m_inputSpoken && pThis->m_hEditControl )
+        {
+          DWORD start = 0, end = 0;
+          SendMessage( pThis->m_hEditControl, EM_GETSEL, (WPARAM) &start, (LPARAM) &end );
+          const DWORD length = (DWORD) GetWindowTextLength( pThis->m_hEditControl );
+          if( length > 0 && start == 0 && end == length )
+            SendMessage( pThis->m_hEditControl, EM_SETSEL, length, length );
+        }
+      }
+      break;
+
+      case WM_EDIT_CONTROL_STOP_PRESSED:
+      {
+        // SET-F67: Ctrl alone stops the speech, as Play does.
+        if( pThis->m_playbackEngine && pThis->m_playbackEngine->IsBusy() )
+          pThis->m_playbackEngine->Stop();
       }
       break;
 
@@ -1137,6 +1234,10 @@ LRESULT CALLBACK MainWindow::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LP
 
       case WM_INPUT_FLYOUT_HIDDEN:
       {
+        // With the flyout gone, a click on the preview or Play activates the
+        // bar again (BTN-F95, SET-F62).
+        pThis->m_previewButton.SetNoActivate( false );
+        pThis->m_playButton.SetNoActivate( false );
         // SET-F40: SimonSays Gaze's keyboard goes when the flyout goes; it
         // hides only a keyboard this request brought out.
         if( pThis->m_gazeKeyboardAsked )
@@ -1515,14 +1616,7 @@ bool MainWindow::CreateTaskbarControls()
 
   UpdateTaskbarControlsPosition(); // fonts, positions, Categories label
   if( m_settings.useDefaultText )
-  {
-    if( m_hEditControl )
-    {
-      SetWindowText( m_hEditControl, m_settings.defaultText.c_str() );
-      UpdateWindow( m_hEditControl );
-      UpdateInputPreview();
-    }
-  }
+    SetInputText( m_settings.defaultText );
 
   return true;
 }
@@ -1632,14 +1726,7 @@ void MainWindow::ShowSettingsDialog()
     RelayoutIfTaskbarChanged( true );
 
     if( m_settings.useDefaultText )
-    {
-      if( m_hEditControl )
-      {
-        SetWindowText( m_hEditControl, m_settings.defaultText.c_str() );
-        UpdateWindow( m_hEditControl );
-        UpdateInputPreview();
-      }
-    }
+      SetInputText( m_settings.defaultText );
   }
   m_showingSettingDialog = false;
 }

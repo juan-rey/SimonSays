@@ -42,7 +42,7 @@ SimonSays achégase á versión 1.0. Antes dese fito necesita xente que o probe 
    - A xanela de categorías ábrese xunto á barra de tarefas, e a frecha do botón `Categorías` indica cara a onde se abre.
    - Se moves ou cambias o tamaño da barra de tarefas mentres SimonSays está en marcha, séguea en poucos segundos.
 2. Para falar, podes:
-   - Facer clic na caixa de texto da barra (ou fixar a mirada nela): ábrese unha caixa de entrada máis grande xunto á barra de tarefas. Escribe o texto e preme `Enter` para dicilo; a caixa péchase e o foco pasa a `Reproducir>`, así que `Espazo` volve dicilo (ou deteno). `Esc` pecha a caixa sen falar e lévate de volta á xanela que estabas a usar; o texto queda na barra, onde `Reproducir>` volve dicilo.
+   - Facer clic na caixa de texto da barra (ou fixar a mirada nela): ábrese unha caixa de entrada máis grande xunto á barra de tarefas. Escribe o texto e preme `Enter` para dicilo. A caixa segue aberta co texto seleccionado, así que podes continuar de contado: escribe o texto seguinte (substitúe o que acabas de dicir), preme `Enter` para volver dicilo ou preme `Retroceso` para borrar só a súa última letra e corrixila. Preme `Ctrl` sen outra tecla para deixar de falar. `Esc` pecha a caixa e lévate de volta á xanela que estabas a usar, sen deter o que se está a dicir; o texto queda na barra, onde `Reproducir>` volve dicilo. Un texto que aínda non dixeches nunca queda seleccionado, así que a seguinte tecla non pode substituílo: a caixa ábrese co cursor onde o deixaches.
    - Facer clic nunha ou varias frases gardadas na xanela de categorías.
 3. Durante a reprodución, o botón mostra `>` para indicar que está a soar. Podes premelo de novo para detelo ao instante.
 
@@ -97,7 +97,8 @@ Podes cambiar as frases predeterminadas ou recuperalas máis adiante; consulta [
 - `F1`: Abrir a axuda
 - `F2`: Abrir a configuración
 - `F3`: Configuración de mirada / clic por fixación
-- `Enter`: Dicir o texto da caixa de entrada
+- `Enter`: Dicir o texto da caixa de entrada (a caixa segue aberta, co texto seleccionado)
+- `Ctrl` sen outra tecla, na caixa de entrada: Deixar de falar
 - `Esc`: Ocultar a xanela de categorías
 - `F11` / `Ctrl -`: Afastar o zoom (xanela de categorías)
 - `F12` / `Ctrl +`: Achegar o zoom (xanela de categorías)

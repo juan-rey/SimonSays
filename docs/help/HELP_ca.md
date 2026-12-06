@@ -42,7 +42,7 @@ SimonSays s'acosta a la versió 1.0. Abans d'aquesta fita necessita gent que el 
    - La finestra de categories s'obre al costat de la barra de tasques, i la fletxa del botó `Categories` indica cap a on s'obre.
    - Si mous la barra de tasques o en canvies la mida mentre SimonSays està en marxa, la segueix en pocs segons.
 2. Per parlar, pots:
-   - Fer clic al quadre de text de la barra (o fixar-hi la mirada): s'obre un quadre d'entrada més gran al costat de la barra de tasques. Escriu el text i prem `Enter` per dir-lo; el quadre es tanca i el focus passa a `Reproduir>`, de manera que `Espai` el torna a dir (o l'atura). `Esc` tanca el quadre sense parlar i et torna a la finestra que feies servir; el text queda a la barra, on `Reproduir>` el torna a dir.
+   - Fer clic al quadre de text de la barra (o fixar-hi la mirada): s'obre un quadre d'entrada més gran al costat de la barra de tasques. Escriu el text i prem `Enter` per dir-lo. El quadre continua obert amb el text seleccionat, de manera que pots continuar de seguida: escriu el text següent (substitueix el que acabes de dir), prem `Enter` per tornar-lo a dir o prem `Retrocés` per esborrar només la darrera lletra i corregir-la. Prem `Ctrl` sense cap altra tecla per deixar de parlar. `Esc` tanca el quadre i et torna a la finestra que feies servir, sense aturar el que s'està dient; el text queda a la barra, on `Reproduir>` el torna a dir. Un text que encara no has dit no queda mai seleccionat, de manera que la tecla següent no el pot substituir: el quadre s'obre amb el cursor on el vas deixar.
    - Fer clic en una o diverses frases desades a la finestra de categories.
 3. Durant la reproducció, el botó mostra `>` per indicar que està sonant. El pots tornar a prémer per aturar-lo a l'instant.
 
@@ -97,7 +97,8 @@ Pots canviar les frases predeterminades o recuperar-les més endavant; consulta 
 - `F1`: Obrir l'ajuda
 - `F2`: Obrir la configuració
 - `F3`: Configuració de mirada / clic per fixació
-- `Enter`: Dir el text del quadre d'entrada
+- `Enter`: Dir el text del quadre d'entrada (el quadre continua obert, amb el text seleccionat)
+- `Ctrl` sense cap altra tecla, al quadre d'entrada: Deixar de parlar
 - `Esc`: Amagar la finestra de categories
 - `F11` / `Ctrl -`: Reduir el zoom (finestra de categories)
 - `F12` / `Ctrl +`: Ampliar el zoom (finestra de categories)

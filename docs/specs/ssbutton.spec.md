@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | BTN-SPEC |
-| **Status** | Active — reverse-engineered from shipping source (v0.7); smart text layout + centered icon option added 2026-07-10; PNG/JPG icon support added 2026-07-11; label length clamped (BTN-F46) 2026-09-25; paste chords forwarded (BTN-F71) 2026-10-09; display text (BTN-F47) 2026-10-11; top/bottom icon auto-size capped by the label line (BTN-F30) 2026-10-16; gaze hover (BTN-F66) 2026-10-24; resting-cursor guard for armed dialog buttons (BTN-F75) 2026-11-02; per-button dwell repeat, second stage and dwell time added 2026-11-16 (BTN-F82); icon kept `iconPadding` inside the border (BTN-F30) 2026-11-19; subclass hooks (BTN-F83) and the `SSCheckbox` checkbox (BTN-F84 to BTN-F88) 2026-11-22; the `SSRadioButton` radio button (BTN-F89 to BTN-F93) 2026-11-22; a framed look with `BS_PUSHLIKE` (BTN-F94) 2026-11-22; a dwell kept within the tolerance radius around the button (BTN-F63) 2026-11-25; that margin has its own value, no longer the tolerance radius (BTN-F63) 2026-11-27; a move carries the dwell state (BTN-F03) 2026-11-27 |
-| **Version** | 1.19 (2026-11-27) |
+| **Status** | Active — reverse-engineered from shipping source (v0.7); smart text layout + centered icon option added 2026-07-10; PNG/JPG icon support added 2026-07-11; label length clamped (BTN-F46) 2026-09-25; paste chords forwarded (BTN-F71) 2026-10-09; display text (BTN-F47) 2026-10-11; top/bottom icon auto-size capped by the label line (BTN-F30) 2026-10-16; gaze hover (BTN-F66) 2026-10-24; resting-cursor guard for armed dialog buttons (BTN-F75) 2026-11-02; per-button dwell repeat, second stage and dwell time added 2026-11-16 (BTN-F82); icon kept `iconPadding` inside the border (BTN-F30) 2026-11-19; subclass hooks (BTN-F83) and the `SSCheckbox` checkbox (BTN-F84 to BTN-F88) 2026-11-22; the `SSRadioButton` radio button (BTN-F89 to BTN-F93) 2026-11-22; a framed look with `BS_PUSHLIKE` (BTN-F94) 2026-11-22; a dwell kept within the tolerance radius around the button (BTN-F63) 2026-11-25; that margin has its own value, no longer the tolerance radius (BTN-F63) 2026-11-27; a move carries the dwell state (BTN-F03) 2026-11-27; a click that leaves activation and focus alone (BTN-F95) 2026-12-05 |
+| **Version** | 1.20 (2026-12-05) |
 | **REQ prefix** | `BTN-F##` (functional), `BTN-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`include/SSButton.h`](../../include/SSButton.h), [`src/SSButton.cpp`](../../src/SSButton.cpp) |
@@ -331,7 +331,7 @@ correctness depends on an environment assumption.
 - **BTN-F60 [Done]** ON activation THE SYSTEM SHALL post `WM_COMMAND` with
   `BN_CLICKED` to the parent, identical to a standard `BUTTON`.
 - **BTN-F61 [Done]** WHEN the left mouse button is pressed THE SYSTEM SHALL
-  capture the mouse, set focus, and mark pressed; WHEN released **inside** the
+  capture the mouse, set focus (unless BTN-F95), and mark pressed; WHEN released **inside** the
   client rect while enabled it SHALL set activation source = `Mouse` and fire the
   click. (Press also cancels any dwell and starts a cooldown — see §6.9 /
   [`dwell.spec.md`](dwell.spec.md) REQ-F16.) A press held on a button set to
@@ -375,6 +375,15 @@ correctness depends on an environment assumption.
   press and hold gives a letter's variants and repeats Backspace and the
   arrows, as holding the gaze does. Its own timer, `SSBUTTON_HOLD_TIMER_ID`,
   runs only while such a press lasts. AC-24 Pass.)*
+- **BTN-F95 [Done] (no-activate click)** WHERE `SetNoActivate( true )` is
+  set, a mouse click SHALL NOT activate the button's top-level window or move
+  the keyboard focus to the button: `WM_MOUSEACTIVATE` answers
+  `MA_NOACTIVATE`, and the press skips BTN-F61's `SetFocus`. The press, the
+  capture, the pressed look and the click are as in BTN-F61; keyboard and
+  dwell activation are unchanged. Off by default. *(Added 2026-12-05 for
+  SimonSays' input flyout: while it is open, a click on the bar's preview or
+  `Play` leaves the flyout open and typed in
+  ([`settings.spec.md`](settings.spec.md) SET-F62).)*
 
 ### 6.8 Dialog & layout integration
 
@@ -1043,6 +1052,18 @@ N/A — the control has no diagnostic dump of its own. (HID/gaze diagnostics liv
   checkbox test passes unchanged; its radio test's dwell steps need the
   tracker to see no one, AC-34. The framed look is to be seen in SimonSays
   Gaze's Settings and Typing windows after the submodule update.)*
+- **AC-37 (BTN-F95) [Pass]** With `SetNoActivate( true )`, a click on the
+  button fires it while the foreground window and the keyboard focus stay
+  where they were; without it (the default), a click activates the button's
+  window and focuses the button as before. *(Scripted 2026-12-05 on
+  `Release\SimonSays.exe` with SimonSays' input flyout open: a click on
+  `Play` while it spoke stopped the speech, and a click on the preview never
+  hid the flyout, which stayed the foreground window with the keyboard focus
+  in its box and its caret where it was. With the flyout closed (the
+  default), a click on `Play` made the bar the foreground window and played,
+  and a click on `Categories`, which never sets it, still activated the bar.
+  That the default click puts the focus on the button itself was not
+  measured.)*
 
 Build gate: Debug **and** Release Win32 compile clean (apart from pre-existing
 warnings noted project-wide).
@@ -1079,6 +1100,7 @@ warnings noted project-wide).
 | `SSCheckbox` and its dialog conversion (BTN-F84 to BTN-F88) | ⚠️ Done* | 2026-11-22: the Settings dialog and the Gaze / Dwell-click window; AC-26 to AC-28 Pass (scripted), AC-29 Pass (dwell and Enter, by the developer) |
 | `SSRadioButton`, its dialog conversion and the dwell opt-out (BTN-F89 to BTN-F93) | ⚠️ Done* | 2026-11-22: the Gaze / Dwell-click window's mode choices, Off kept out of dwell; AC-31 to AC-33 Pass (scripted), AC-34 Pass in cursor dwell (misses explained: REQ-F64 forces HID dwell while the tracker sees someone), AC-35 Pass (by gaze, the developer) |
 | Framed look with `BS_PUSHLIKE` (BTN-F94) | ⚠️ Done* | 2026-11-22: builds; no SimonSays dialog uses it; AC-36 Pending (SimonSays Gaze) |
+| No-activate click (BTN-F95) | ✅ Done | 2026-12-05: the bar's preview and `Play` while the input flyout is open; AC-37 scripted 2026-12-05 |
 
 ---
 

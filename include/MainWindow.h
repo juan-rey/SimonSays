@@ -70,6 +70,7 @@ private:
   void UpdatePlayButtonSymbol( bool playing ); // TBR-F22
   void OpenInputFlyout();                      // SET-F62
   void UpdateInputPreview();                   // SET-F62: bar preview = edit text
+  void SetInputText( const std::wstring & text ); // SET-F62/F64: caret at the end, not spoken
   void RelayoutIfTaskbarChanged( bool force ); // TBR-F40
   void CreateTrayIcon();
   bool RegisterWindowClass( HINSTANCE hInstance );
@@ -112,6 +113,7 @@ private:
   SSButton    m_previewButton;              // the bar's view of the text; opens the flyout
   std::unique_ptr<InputFlyout> m_inputFlyout;
   bool        m_gazeKeyboardAsked = false; // SimonSays Gaze's keyboard was asked for this flyout (SET-F40)
+  bool        m_inputSpoken = false;       // SET-F64: the box's text was queued for speaking and has not changed since
   SSButton    m_playButton;
   HWND        m_hwnd = nullptr;
   std::unique_ptr<PlaybackEngine> m_playbackEngine;

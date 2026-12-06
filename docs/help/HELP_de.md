@@ -42,7 +42,7 @@ SimonSays nähert sich der Version 1.0. Vor diesem Meilenstein braucht es Mensch
    - Das Kategorienfenster öffnet sich neben der Taskleiste, und der Pfeil auf der Schaltfläche `Kategorien` zeigt, in welche Richtung es sich öffnet.
    - Wenn Sie die Taskleiste verschieben oder ihre Größe ändern, während SimonSays läuft, folgt es ihr innerhalb weniger Sekunden.
 2. Zum Sprechen können Sie:
-   - Auf das Textfeld in der Leiste klicken (oder darauf verweilen): Neben der Taskleiste öffnet sich ein größeres Eingabefeld. Geben Sie Ihren Text ein und drücken Sie `Enter`, um ihn zu sprechen; das Feld schließt sich und der Fokus wechselt auf `Abspielen>`, sodass `Leertaste` den Text erneut spricht (oder stoppt). `Esc` schließt das Feld, ohne zu sprechen, und bringt Sie zu dem Fenster zurück, das Sie gerade benutzt haben; Ihr Text bleibt in der Leiste, wo `Abspielen>` ihn erneut spricht.
+   - Auf das Textfeld in der Leiste klicken (oder darauf verweilen): Neben der Taskleiste öffnet sich ein größeres Eingabefeld. Geben Sie Ihren Text ein und drücken Sie `Enter`, um ihn zu sprechen. Das Feld bleibt mit markiertem Text geöffnet, sodass Sie gleich weitermachen können: Tippen Sie den nächsten Text (er ersetzt den gerade gesprochenen), drücken Sie `Enter`, um ihn noch einmal zu sprechen, oder die `Rücktaste`, um nur den letzten Buchstaben zu löschen und ihn zu korrigieren. Drücken Sie `Strg` allein, ohne eine andere Taste, um das Sprechen zu beenden. `Esc` schließt das Feld und bringt Sie zu dem Fenster zurück, das Sie gerade benutzt haben, ohne das Sprechen zu beenden; Ihr Text bleibt in der Leiste, wo `Abspielen>` ihn erneut spricht. Ein Text, den Sie noch nicht gesprochen haben, wird nie markiert, damit die nächste Taste ihn nicht ersetzen kann: Das Feld öffnet sich mit dem Cursor dort, wo Sie ihn gelassen haben.
    - Auf einen oder mehrere gespeicherte Sätze im Kategorienfenster klicken.
 3. Während der Wiedergabe zeigt die Schaltfläche `>` an. Sie können sie erneut drücken, um sofort zu stoppen.
 
@@ -97,7 +97,8 @@ Sie können die Standardsätze ändern oder später zurückholen; siehe [Kategor
 - `F1`: Hilfe öffnen
 - `F2`: Einstellungen öffnen
 - `F3`: Einstellungen für Blick / Verweilklick
-- `Enter`: Den Text im Eingabefeld sprechen
+- `Enter`: Den Text im Eingabefeld sprechen (das Feld bleibt geöffnet, mit markiertem Text)
+- `Strg` allein, im Eingabefeld: Das Sprechen beenden
 - `Esc`: Das Kategorienfenster ausblenden
 - `F11` / `Strg -`: Verkleinern (Kategorienfenster)
 - `F12` / `Strg +`: Vergrößern (Kategorienfenster)

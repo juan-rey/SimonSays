@@ -356,6 +356,9 @@ public:
   void SetPos( int x, int y, int w, int h, UINT swpFlags = SWP_NOZORDER | SWP_NOACTIVATE );
   void Invalidate( bool eraseBackground = true );
   void SetFocus();
+  // BTN-F95: a mouse click neither activates the button's window nor takes
+  // the keyboard focus; it still presses, captures and fires. Off by default.
+  void SetNoActivate( bool noActivate ) { m_noActivate = noActivate; }
   void SetEnabled( bool enabled );
   bool IsEnabled() const;
   bool IsValid() const { return m_hwnd && ::IsWindow( m_hwnd ); }
@@ -444,6 +447,7 @@ private:
   bool m_focused = false;
   bool m_trackMouse = false;
   bool m_keyDown = false; // space/enter held
+  bool m_noActivate = false; // BTN-F95: a click leaves activation and focus alone
 
   // Dwell-click state (gaze activation). See SSDwellConfig.
   bool     m_dwellEnabled       = true;     // per-instance opt-in (gated by the global switch)

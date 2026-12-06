@@ -42,7 +42,7 @@ SimonSays is getting close to version 1.0. Before that milestone it needs people
    - The Categories window opens next to the taskbar, and the arrow on the `Categories` button points to where it opens.
    - If you move or resize the taskbar while SimonSays is running, it follows within a few seconds.
 2. To speak, you can either:
-   - Click the text box on the bar (or dwell on it): a larger input box opens next to the taskbar. Type your text and press `Enter` to speak it — the box closes and the focus moves to `Play>`, so `Space` speaks the text again (or stops it). `Esc` closes the box without speaking and takes you back to the window you were using; your text stays in the bar, where `Play>` speaks it again.
+   - Click the text box on the bar (or dwell on it): a larger input box opens next to the taskbar. Type your text and press `Enter` to speak it. The box stays open with the text selected, so you can go straight on: type your next text (it replaces the one just spoken), press `Enter` to say it again, or press `Backspace` to remove only its last letter and correct it. Press `Ctrl` on its own to stop speaking. `Esc` closes the box and takes you back to the window you were using, without stopping the speech; your text stays in the bar, where `Play>` speaks it again. A text you have not spoken yet is never selected, so the next key cannot replace it: the box opens with the cursor where you left it.
    - Click one or more saved phrases in the Categories window.
 3. While playing, the button shows `>` to indicate active playback. You can press it again to stop instantly.
 
@@ -97,7 +97,8 @@ You can change the default phrases or get them back later — see [Editing categ
 - `F1`: Open Help
 - `F2`: Open Settings
 - `F3`: Dwell settings
-- `Enter`: Speak the text in the input box
+- `Enter`: Speak the text in the input box (the box stays open, with the text selected)
+- `Ctrl` on its own, in the input box: Stop speaking
 - `Esc`: Hide the Categories window
 - `F11` / `Ctrl -`: Zoom out (Categories window)
 - `F12` / `Ctrl +`: Zoom in (Categories window)

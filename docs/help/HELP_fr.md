@@ -42,7 +42,7 @@ SimonSays approche de la version 1.0. Avant cette étape, il a besoin de personn
    - La fenêtre des catégories s'ouvre à côté de la barre des tâches, et la flèche du bouton `Catégories` indique de quel côté elle s'ouvre.
    - Si vous déplacez ou redimensionnez la barre des tâches pendant que SimonSays fonctionne, il la suit en quelques secondes.
 2. Pour parler, vous pouvez :
-   - Cliquer dans la zone de texte de la barre (ou y fixer le regard) : une zone de saisie plus grande s'ouvre à côté de la barre des tâches. Tapez votre texte et appuyez sur `Entrée` pour le dire ; la zone se ferme et le focus passe sur `Lire>`, si bien que `Espace` le redit (ou l'arrête). `Échap` ferme la zone sans parler et vous ramène à la fenêtre que vous utilisiez ; votre texte reste dans la barre, où `Lire>` le redit.
+   - Cliquer dans la zone de texte de la barre (ou y fixer le regard) : une zone de saisie plus grande s'ouvre à côté de la barre des tâches. Tapez votre texte et appuyez sur `Entrée` pour le dire. La zone reste ouverte avec le texte sélectionné, si bien que vous pouvez enchaîner : tapez votre texte suivant (il remplace celui qui vient d'être dit), appuyez sur `Entrée` pour le redire, ou sur `Retour arrière` pour effacer seulement sa dernière lettre et la corriger. Appuyez sur `Ctrl` sans autre touche pour arrêter la parole. `Échap` ferme la zone et vous ramène à la fenêtre que vous utilisiez, sans arrêter la parole ; votre texte reste dans la barre, où `Lire>` le redit. Un texte que vous n'avez pas encore dit n'est jamais sélectionné, si bien que la touche suivante ne peut pas le remplacer : la zone s'ouvre avec le curseur là où vous l'aviez laissé.
    - Cliquer sur une ou plusieurs phrases enregistrées dans la fenêtre des catégories.
 3. Pendant la lecture, le bouton affiche `>` pour indiquer qu'elle est en cours. Vous pouvez appuyer de nouveau dessus pour l'arrêter immédiatement.
 
@@ -97,7 +97,8 @@ Vous pouvez modifier les phrases par défaut ou les récupérer plus tard ; voir
 - `F1` : Ouvrir l'aide
 - `F2` : Ouvrir les paramètres
 - `F3` : Paramètres du regard / clic par fixation
-- `Entrée` : Dire le texte de la zone de saisie
+- `Entrée` : Dire le texte de la zone de saisie (la zone reste ouverte, avec le texte sélectionné)
+- `Ctrl` sans autre touche, dans la zone de saisie : Arrêter la parole
 - `Échap` : Masquer la fenêtre des catégories
 - `F11` / `Ctrl -` : Zoom arrière (fenêtre des catégories)
 - `F12` / `Ctrl +` : Zoom avant (fenêtre des catégories)

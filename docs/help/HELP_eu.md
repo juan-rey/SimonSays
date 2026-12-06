@@ -42,7 +42,7 @@ SimonSays 1.0 bertsiotik hurbil dago. Mugarri horren aurretik, jendeak bere egun
    - Kategorien leihoa ataza-barraren ondoan irekitzen da, eta `Kategoriak` botoiko geziak non irekitzen den adierazten du.
    - SimonSays martxan dagoela ataza-barra mugitzen baduzu edo haren tamaina aldatzen baduzu, segundo gutxiren buruan jarraitzen dio.
 2. Hitz egiteko, hau egin dezakezu:
-   - Egin klik barrako testu-koadroan (edo finkatu begirada bertan): sarrera-koadro handiago bat irekitzen da ataza-barraren ondoan. Idatzi testua eta sakatu `Enter` esateko; koadroa ixten da eta fokua `Erreproduzitu>` botoira pasatzen da, beraz `Zuriunea` sakatuta berriro esaten da (edo gelditzen da). `Esc` sakatuta koadroa itxi egiten da ezer esan gabe, eta erabiltzen ari zinen leihora itzultzen zara; testua barran geratzen da, eta `Erreproduzitu>` botoiak berriro esaten du.
+   - Egin klik barrako testu-koadroan (edo finkatu begirada bertan): sarrera-koadro handiago bat irekitzen da ataza-barraren ondoan. Idatzi testua eta sakatu `Enter` esateko. Koadroa irekita geratzen da, testua hautatuta duela, eta berehala jarrai dezakezu: idatzi hurrengo testua (esan berri duzuna ordezkatzen du), sakatu `Enter` berriro esateko, edo sakatu `Atzera-tekla` azken letra bakarrik ezabatu eta zuzentzeko. Sakatu `Ctrl` beste teklarik gabe hitz egiteari uzteko. `Esc` sakatuta koadroa itxi egiten da eta erabiltzen ari zinen leihora itzultzen zara, esaten ari dena gelditu gabe; testua barran geratzen da, eta `Erreproduzitu>` botoiak berriro esaten du. Oraindik esan ez duzun testua ez da inoiz hautatzen, beraz hurrengo teklak ezin du ordezkatu: koadroa kurtsorea utzi zenuen tokian duela irekitzen da.
    - Egin klik kategorien leihoan gordetako esaldi batean edo gehiagotan.
 3. Erreproduzitzen ari den bitartean, botoiak `>` erakusten du. Berriro sakatu dezakezu berehala gelditzeko.
 
@@ -97,7 +97,8 @@ Lehenetsitako esaldiak alda ditzakezu edo geroago berreskura ditzakezu; ikus [Ka
 - `F1`: Laguntza ireki
 - `F2`: Ezarpenak ireki
 - `F3`: Begirada / finkatze-klikaren ezarpenak
-- `Enter`: Sarrera-koadroko testua esan
+- `Enter`: Sarrera-koadroko testua esan (koadroa irekita geratzen da, testua hautatuta duela)
+- `Ctrl` beste teklarik gabe, sarrera-koadroan: Hitz egiteari utzi
 - `Esc`: Kategorien leihoa ezkutatu
 - `F11` / `Ctrl -`: Zooma txikiagotu (kategorien leihoa)
 - `F12` / `Ctrl +`: Zooma handiagotu (kategorien leihoa)

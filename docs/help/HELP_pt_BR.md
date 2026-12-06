@@ -42,7 +42,7 @@ O SimonSays está chegando à versão 1.0. Antes desse marco, ele precisa de pes
    - A janela de categorias abre ao lado da barra de tarefas, e a seta do botão `Categorias` indica para que lado ela abre.
    - Se você mover ou redimensionar a barra de tarefas enquanto o SimonSays está em execução, ele a acompanha em poucos segundos.
 2. Para falar, você pode:
-   - Clicar na caixa de texto da barra (ou fixar o olhar nela): uma caixa de entrada maior abre ao lado da barra de tarefas. Digite o texto e pressione `Enter` para falar; a caixa fecha e o foco passa para `Reproduzir>`, então `Espaço` fala de novo (ou para). `Esc` fecha a caixa sem falar e leva você de volta à janela que estava usando; o texto fica na barra, onde `Reproduzir>` fala de novo.
+   - Clicar na caixa de texto da barra (ou fixar o olhar nela): uma caixa de entrada maior abre ao lado da barra de tarefas. Digite o texto e pressione `Enter` para falar. A caixa continua aberta com o texto selecionado, então você pode seguir direto: digite o próximo texto (ele substitui o que acabou de ser falado), pressione `Enter` para falar de novo ou pressione `Backspace` para apagar só a última letra e corrigi-la. Pressione `Ctrl` sem outra tecla para parar de falar. `Esc` fecha a caixa e leva você de volta à janela que estava usando, sem parar a fala; o texto fica na barra, onde `Reproduzir>` fala de novo. Um texto que você ainda não falou nunca fica selecionado, então a próxima tecla não pode substituí-lo: a caixa abre com o cursor onde você o deixou.
    - Clicar em uma ou mais frases salvas na janela de categorias.
 3. Durante a reprodução, o botão mostra `>` para indicar que está tocando. Você pode pressioná-lo de novo para parar na hora.
 
@@ -97,7 +97,8 @@ Você pode alterar as frases padrão ou recuperá-las depois; veja [Editar categ
 - `F1`: Abrir a ajuda
 - `F2`: Abrir as configurações
 - `F3`: Configurações de olhar / clique por fixação
-- `Enter`: Falar o texto da caixa de entrada
+- `Enter`: Falar o texto da caixa de entrada (a caixa continua aberta, com o texto selecionado)
+- `Ctrl` sem outra tecla, na caixa de entrada: Parar de falar
 - `Esc`: Ocultar a janela de categorias
 - `F11` / `Ctrl -`: Diminuir o zoom (janela de categorias)
 - `F12` / `Ctrl +`: Aumentar o zoom (janela de categorias)

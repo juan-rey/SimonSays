@@ -42,7 +42,7 @@ SimonSays si avvicina alla versione 1.0. Prima di questo traguardo ha bisogno di
    - La finestra delle categorie si apre accanto alla barra delle applicazioni, e la freccia del pulsante `Categorie` indica da che parte si apre.
    - Se sposti o ridimensioni la barra delle applicazioni mentre SimonSays è in esecuzione, la segue entro pochi secondi.
 2. Per parlare, puoi:
-   - Fare clic sulla casella di testo della barra (o fissarla con lo sguardo): si apre una casella di inserimento più grande accanto alla barra delle applicazioni. Scrivi il testo e premi `Invio` per pronunciarlo; la casella si chiude e lo stato attivo passa a `Riproduci>`, così `Spazio` lo ripete (o lo ferma). `Esc` chiude la casella senza parlare e ti riporta alla finestra che stavi usando; il testo resta nella barra, dove `Riproduci>` lo ripete.
+   - Fare clic sulla casella di testo della barra (o fissarla con lo sguardo): si apre una casella di inserimento più grande accanto alla barra delle applicazioni. Scrivi il testo e premi `Invio` per pronunciarlo. La casella resta aperta con il testo selezionato, così puoi continuare subito: scrivi il testo successivo (sostituisce quello appena pronunciato), premi `Invio` per ripeterlo o premi `Backspace` per cancellare solo l'ultima lettera e correggerla. Premi `Ctrl` senza altri tasti per fermare la voce. `Esc` chiude la casella e ti riporta alla finestra che stavi usando, senza fermare la voce; il testo resta nella barra, dove `Riproduci>` lo ripete. Un testo che non hai ancora pronunciato non viene mai selezionato, così il tasto successivo non può sostituirlo: la casella si apre con il cursore dove l'avevi lasciato.
    - Fare clic su una o più frasi salvate nella finestra delle categorie.
 3. Durante la riproduzione, il pulsante mostra `>` per indicare che è in corso. Puoi premerlo di nuovo per fermarla subito.
 
@@ -97,7 +97,8 @@ Puoi modificare le frasi predefinite o recuperarle in seguito; vedi [Modificare 
 - `F1`: Apri la guida
 - `F2`: Apri le impostazioni
 - `F3`: Impostazioni di sguardo / clic a fissazione
-- `Invio`: Pronuncia il testo della casella di inserimento
+- `Invio`: Pronuncia il testo della casella di inserimento (la casella resta aperta, con il testo selezionato)
+- `Ctrl` senza altri tasti, nella casella di inserimento: Ferma la voce
 - `Esc`: Nascondi la finestra delle categorie
 - `F11` / `Ctrl -`: Riduci lo zoom (finestra delle categorie)
 - `F12` / `Ctrl +`: Ingrandisci lo zoom (finestra delle categorie)

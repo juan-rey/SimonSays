@@ -30,9 +30,13 @@ public:
   void SetEdit( HWND hEdit ) { m_hEdit = hEdit; }
 
   // Shows the flyout next to the taskbar beside `preview` (screen rect of the
-  // bar's preview), activates it and puts the caret at the end of the text.
-  // `restoreTo` is the window Close( true ) gives the focus back to.
-  void Open( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar, HWND restoreTo );
+  // bar's preview) and activates it. With `selectAll` (the text was spoken,
+  // SET-F62/F64) the whole text is selected; otherwise the caret stays where
+  // it was. `restoreTo` is the window Close( true ) gives the focus back to.
+  void Open( const RECT & preview, const RECT & bar, const TaskbarGeometry & taskbar, HWND restoreTo, bool selectAll );
+  // Gives an open flyout the focus again, without moving it or touching its
+  // text, caret or selection (SET-F62).
+  void Activate();
   // Moves an open flyout to its place for the given preview, bar and taskbar,
   // without activating it: after a relayout it stays open where it was being
   // typed in (SET-F63, TBR-F40).

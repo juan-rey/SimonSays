@@ -67,6 +67,9 @@ public:
   void QueueText( const std::wstring & text, bool stopPrevious = false );
   void Stop();
   bool IsPlaying() const;
+  // True from QueueText until the last queued text has finished playing:
+  // queued, being prepared, or playing (settings.spec.md SET-F65).
+  bool IsBusy();
 
   void SetVoiceSettings( const std::wstring & voiceKey, int volume, int rate );
   void SetAudioDuckingSettings( bool increaseVolume, bool reduceOtherAudio );
@@ -126,6 +129,10 @@ private:
   std::atomic<bool> m_shutdown{ false };
   std::atomic<bool> m_stopRequested{ false };
   std::atomic<bool> m_isPlaying{ false };
+  // Set (under m_incomingMutex) when the worker takes texts off the incoming
+  // queue; cleared once m_isPlaying is set or there turns out to be nothing
+  // to play, so IsBusy never misses a text between the queue and the speakers.
+  std::atomic<bool> m_preparing{ false };
 
   // Incoming queue: raw text strings submitted by the caller
   std::mutex m_incomingMutex;
