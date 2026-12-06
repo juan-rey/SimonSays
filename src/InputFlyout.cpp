@@ -101,7 +101,8 @@ void InputFlyout::Open( const RECT & preview, const RECT & bar, const TaskbarGeo
   const RECT rc = ComputeRect( preview, bar, taskbar );
   SetWindowPos( m_hwnd, HWND_TOPMOST, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top, SWP_SHOWWINDOW );
   LayoutEdit();
-  SetForegroundWindow( m_hwnd );
+  // In front with the focus also when opened by gaze from another app (SET-F62).
+  TakeForeground( m_hwnd );
   SetFocus( m_hEdit );
   // SET-F62: spoken text opens selected, so typing starts a new one; any
   // other text keeps its caret (the owner puts it at the end when it sets
@@ -114,7 +115,7 @@ void InputFlyout::Open( const RECT & preview, const RECT & bar, const TaskbarGeo
 void InputFlyout::Activate()
 {
   if( !IsOpen() || !m_hEdit ) return;
-  SetForegroundWindow( m_hwnd );
+  TakeForeground( m_hwnd );
   SetFocus( m_hEdit );
 }
 

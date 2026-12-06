@@ -223,4 +223,7 @@ void ShowGazeKeyboard( HWND hwndAvoid );
 void HideGazeKeyboard();
 void SimulateClickReal( HWND hwnd, int localX, int localY );
 void SimulateNonActivatingClickOnWindow( HWND hwnd );
+// Brings our window to the front even when the user's last input went to
+// another app, as with a gaze dwell (SET-F62). True if it is now in front.
+bool TakeForeground( HWND hwnd );
 #endif // UTILS_H

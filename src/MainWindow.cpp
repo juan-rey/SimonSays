@@ -439,8 +439,8 @@ void MainWindow::OpenInputFlyout()
   if( !m_inputFlyout || !m_previewButton.IsValid() )
     return;
   // SET-F62: a second click or dwell on the preview changes nothing, except
-  // that a flyout open without the focus (opened by HID dwell, see the known
-  // limitations in settings.spec.md) gets it.
+  // that a flyout open without the focus (Windows refused it the foreground,
+  // see the known limitations in settings.spec.md) gets it.
   if( m_inputFlyout->IsOpen() )
   {
     if( GetForegroundWindow() != m_inputFlyout->GetHwnd() )

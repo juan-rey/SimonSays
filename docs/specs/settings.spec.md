@@ -351,11 +351,16 @@ implemented in the current source and tagged **[Done]** accordingly.
   flyout with the whole text selected WHEN it is spoken (SET-F64), and
   otherwise with the caret where it was — at the end of a text SimonSays put
   in (a phrase, the default text) — so a draft is never replaced by the next
-  key. WHILE the flyout is open, clicking or dwelling on the preview SHALL
-  change nothing: the flyout stays open and in front, with its text, caret and
-  selection as they were (a flyout open without the keyboard focus, §17, only
-  gets the focus back); a click on the preview or on `Play` SHALL NOT activate
-  the bar ([`ssbutton.spec.md`](ssbutton.spec.md) BTN-F95). Every change to the text —
+  key. The flyout SHALL open in front with the keyboard focus in its box also
+  when the preview is fired by gaze while another app is in front: a gaze
+  dwell is no input to Windows, which then refuses SimonSays the foreground,
+  so SimonSays first sends a mouse move of no distance (`TakeForeground`; the
+  cursor does not move). WHILE the flyout is open, clicking or dwelling on the
+  preview SHALL change nothing: the flyout stays open and in front, with its
+  text, caret and selection as they were (a flyout open without the keyboard
+  focus, §17, only gets the focus back); a click on the preview or on `Play`
+  SHALL NOT activate the bar ([`ssbutton.spec.md`](ssbutton.spec.md) BTN-F95).
+  Every change to the text —
   typing, paste, phrase clicks, the default text — SHALL refresh the preview
   (`UpdateInputPreview`; a multiline edit sends no `EN_CHANGE` for
   `WM_SETTEXT`, so the setters call it themselves). The edit's notifications,
@@ -365,7 +370,10 @@ implemented in the current source and tagged **[Done]** accordingly.
   2026-12-05 at the developer's request: the flyout always opened with the
   caret at the end, so after `Enter` and `Esc` the next words were added to
   the text just spoken; and a click on the preview while it was open closed
-  and reopened it.)*
+  and reopened it.)* *(Amended 2026-12-06 at the developer's request: opened
+  by gaze while another app was in front, the flyout showed without the
+  keyboard focus, so what was typed went to the other app; §17 listed it as a
+  known limitation.)*
 - **SET-F63 [Done]** WHEN `Enter` is pressed in the flyout THE SYSTEM SHALL
   speak the whole text and keep the flyout open with the keyboard focus in
   the box and the whole text selected (SET-F64): the next character typed
@@ -750,6 +758,24 @@ Reverse-engineered from shipping behavior; **[Pass]** reflects the code path.
   last one queuing a second text; `Ctrl` alone then stopped it, and nothing
   played 0.4 s or 1.6 s later; `Ctrl` alone with nothing playing left the
   flyout open and its text as it was.)*
+- **AC-20 (SET-F62) [Pass]** With another app in front that had the
+  user's last input, the preview fired with no input to SimonSays — as a gaze
+  dwell fires it — opens the flyout in front with the keyboard focus in its
+  box: letters typed go into it, and `Esc` returns to that app. The cursor
+  does not move, and a click on the preview from another app still opens the
+  flyout in front (AC-18). By gaze, with another app in front, the same
+  holds. *(Scripted 2026-12-06 on `Release\SimonSays.exe`, with the test's
+  window in front after a click on it and the preview fired by a posted
+  `BN_CLICKED`, as a gaze dwell fires it: the flyout was in front with the
+  focus in its box 15 ms later, `abc` typed went into it, and `Esc` returned
+  to the test's window; the cursor did not move. The build before the fix
+  showed the flyout after 8 ms but never brought it in front. Windows takes
+  the move of no distance (`SendInput` inserts it) but passes it to no
+  low-level hook, so other programs do not see it. A click on the preview
+  from another app still opened the flyout in front, and the other flyout
+  checks (AC-17 to AC-19) passed again. Confirmed by gaze by the developer
+  2026-12-06: with another app in front, a dwell on the preview opened the
+  flyout with the focus in its box.)*
 
 Build gate: Debug **and** Release Win32 compile clean (no code change in this
 authoring pass).
@@ -770,6 +796,7 @@ authoring pass).
 | Input box: wrapping + folded paste | ✅ Done | SET-F60/F61; measured in the shipping build 2026-09-25 (style, wrap, scrollbar, visible text); look and feel confirmed by the developer inside the input flyout 2026-10-11 (AC-7) |
 | Input flyout + bar preview | ✅ Done | SET-F62/F63; AC-8 verified 2026-10-11; follows a relayout instead of closing, 2026-12-04 (AC-16) |
 | `Enter` keeps the flyout open; spoken mark; `Ctrl` stops | ✅ Done | SET-F62 to SET-F67, 2026-12-05; AC-17 to AC-19 scripted 2026-12-05; AC-18's dwell clause confirmed by the developer 2026-12-06 |
+| Flyout opened by gaze from another app gets the focus | ✅ Done | SET-F62 (`TakeForeground`), 2026-12-06; AC-20 scripted, and confirmed by gaze by the developer 2026-12-06 |
 | Window/dialog move | ✅ Done | drag |
 | Sound output device + Listen settings | ✅ Done | SET-F15/F16; engine routing verified with a real VB-Cable signal test (sound.spec.md AC-9); dialog confirmed in-app 2026-10-14 (AC-9) |
 | Settings Help button + F1 | ✅ Done | SET-F17; 18 languages; AC-11 verified manually 2026-10-14 |
@@ -785,10 +812,10 @@ authoring pass).
   **Listen settings...** button only opens the Windows dialog where the user
   does it (SET-F16). Windows cannot open one device's Properties directly, so
   the user still selects the cable on the Recording tab.
-- Opening the flyout by HID dwell (no mouse click) may not bring it to the
-  front, because Windows only lets the app that received the last input take
-  the foreground; the flyout then shows without keyboard focus. A click on
-  the preview gives it the focus (SET-F62).
+- Opening the flyout by gaze while an app running as administrator is in
+  front is untested: Windows may block the mouse move that lets SimonSays take
+  the foreground (SET-F62), and the flyout would then show without the
+  keyboard focus. A click on the preview gives it the focus.
 - `Enter` on a text that is still being spoken does nothing (SET-F65): to
   start it again from the beginning, stop it first (`Ctrl`, or `Play`).
 - While the flyout is open, a click on `Categories`, 📂 or ⚙️ closes it, as

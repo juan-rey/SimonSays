@@ -2292,3 +2292,27 @@ void SimulateNonActivatingClickOnWindow( HWND hwnd )
   SetCursorPos( originalPos.x, originalPos.y );
 
 }
+
+// SET-F62: Windows lets an app take the foreground only while it is in front,
+// or when it sent or received the last input. A gaze dwell fires a button
+// with no input at all, so with another app in front SetForegroundWindow fails
+// and the window shows without the keyboard focus. One mouse move of no
+// distance first makes SimonSays the app that sent the last input; the cursor
+// stays where it is. Nothing is sent while one of our windows is in front (a
+// click on it, the keyboard).
+bool TakeForeground( HWND hwnd )
+{
+  HWND hwndForeground = GetForegroundWindow();
+  DWORD pid = 0;
+  if( hwndForeground )
+    GetWindowThreadProcessId( hwndForeground, &pid );
+  if( hwndForeground != hwnd && pid != GetCurrentProcessId() )
+  {
+    INPUT input = {};
+    input.type = INPUT_MOUSE;
+    input.mi.dwFlags = MOUSEEVENTF_MOVE; // dx = dy = 0
+    SendInput( 1, &input, sizeof( INPUT ) );
+  }
+  SetForegroundWindow( hwnd );
+  return GetForegroundWindow() == hwnd;
+}
