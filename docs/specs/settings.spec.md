@@ -783,7 +783,7 @@ Reverse-engineered from shipping behavior; **[Pass]** reflects the code path.
   checks (AC-17 to AC-19) passed again. Confirmed by gaze by the developer
   2026-12-06: with another app in front, a dwell on the preview opened the
   flyout with the focus in its box.)*
-- **AC-21 (SET-F50) [Pending]** With another app in front that had the
+- **AC-21 (SET-F50) [Pass]** With another app in front that had the
   user's last input, ⚙️ fired with no input to SimonSays — as a gaze dwell
   fires it — opens Settings in front with the keyboard focus in it, so `Esc`
   closes it; its **Help** still opens the help page in front. By gaze, with
@@ -796,7 +796,9 @@ Reverse-engineered from shipping behavior; **[Pass]** reflects the code path.
   The build before the fix showed Settings on top after 186 ms but never
   brought it in front. A first try, which sent the move before the dialog was
   built, did not bring it in front either; the dialog now asks for the front
-  once it is on screen. By gaze still to check.)*
+  once it is on screen. Confirmed by gaze by the developer 2026-12-06: with
+  another app in front, a dwell on ⚙️ opened Settings, and `Esc` on SimonSays
+  Gaze's keyboard closed it.)*
 
 Build gate: Debug **and** Release Win32 compile clean (no code change in this
 authoring pass).
@@ -818,7 +820,7 @@ authoring pass).
 | Input flyout + bar preview | ✅ Done | SET-F62/F63; AC-8 verified 2026-10-11; follows a relayout instead of closing, 2026-12-04 (AC-16) |
 | `Enter` keeps the flyout open; spoken mark; `Ctrl` stops | ✅ Done | SET-F62 to SET-F67, 2026-12-05; AC-17 to AC-19 scripted 2026-12-05; AC-18's dwell clause confirmed by the developer 2026-12-06 |
 | Flyout opened by gaze from another app gets the focus | ✅ Done | SET-F62 (`TakeForeground`), 2026-12-06; AC-20 scripted, and confirmed by gaze by the developer 2026-12-06 |
-| Settings opened by gaze from another app gets the focus | ⚠️ Done\* | SET-F50 (`TakeForeground` once the dialog is on screen), 2026-12-06; AC-21 scripted 2026-12-06, by gaze still to check |
+| Settings opened by gaze from another app gets the focus | ✅ Done | SET-F50 (`TakeForeground` once the dialog is on screen), 2026-12-06; AC-21 scripted, and confirmed by gaze by the developer 2026-12-06 |
 | Window/dialog move | ✅ Done | drag |
 | Sound output device + Listen settings | ✅ Done | SET-F15/F16; engine routing verified with a real VB-Cable signal test (sound.spec.md AC-9); dialog confirmed in-app 2026-10-14 (AC-9) |
 | Settings Help button + F1 | ✅ Done | SET-F17; 18 languages; AC-11 verified manually 2026-10-14 |
