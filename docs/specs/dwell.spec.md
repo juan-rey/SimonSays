@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | DWELL-SPEC |
-| **Status** | Active — Phases A–D + Stream Engine provider implemented; HID gaze verified on Irisbond Hiru; Tobii direct gaze verified on 4C + PCEye5; REQ-F80 dump location moved under a debug\ subfolder 2026-07-29; Stream Engine licensing basis recorded and pinned by REQ-N08; **the Auto detector's timer was dead until 2026-09-21 (see REQ-F24) — every Auto decision path is implemented but has never executed in the field**; 2026-10-18: a switched-off Tobii tracker resolves Auto to Off (REQ-F29/F94, AC-20 Pass); 2026-10-19: "move away to re-arm" after dwell activations (REQ-F95, AC-21 Pass); 2026-10-22: 64-bit gaze helper for the Eye Tracker 5's 64-bit-only engine (REQ-F96–F101, §6.11) — gaze dwell, tracking off/on and vendor coexistence verified on the ET5 (AC-23–AC-26 Pass), 4C regression pending (AC-27); licensing basis re-checked against Tobii EULA v3.0 (§18); diagnostic report no longer written at startup — on demand from the dwell window's button (REQ-F80 amended, REQ-F102); 2026-10-23: Tobii background services alone no longer turn on cursor dwell in Auto (REQ-F28/F31 amended, AC-35–AC-37 Pass); 2026-10-24: gaze hover highlight (REQ-F103, AC-39/40 Pass); lock-on delay before the progress starts (REQ-F104, partly verified); 2026-10-25: "HID eye tracker" option available for Tobii trackers and gaze-only (REQ-F63 amended, §8.3); release builds always include the helper and the installer verifies it (REQ-N10/N11, AC-47–AC-49); 2026-11-04: Auto presence-only → cursor dwell verified with the Irisbond Hiru in mouse mode (AC-13 Pass), so every Auto outcome has now run in the field; **per-button dwell behaviours for other hosts added 2026-11-16 (REQ-F106 to REQ-F108): repeat while held, second stage, own dwell time; no SimonSays button uses them**; **2026-11-17: the dwell window can be hosted by another application (REQ-F109): host-neutral entry point, dialog helpers in `SSDialogUtils`, template in `SSDwellDialog.rc`; SimonSays unchanged (AC-55 Pass, 2026-11-18)**; **2026-11-18: the 64-bit helper is named `SSGazeHelper64.exe` (was `SimonSaysGaze64.exe`), REQ-F97; version 0.7.1**; **2026-11-22: the mode choices can be chosen by dwell, except Off (REQ-F110)**; **2026-11-24: a dwell goes on anywhere on the button and survives a short time off it (*LeaveGrace*, 150 ms, registry only); a fire ends every other dwell; the tolerance radius is only the move-away distance (REQ-F12, REQ-F15, REQ-F111, from SimonSays Gaze's SPK-12)**; **2026-11-25: within the tolerance radius around a button a dwell goes on as if on it, unless the point is on another button; time away from the button pauses the dwell instead of running on (REQ-F12, REQ-F15); default tolerance radius 25 px (was 35)**; **2026-11-27: the margin has its own value, `Dwell Margin Px` (default 10 px after gaze trials, registry only), and the tolerance radius is again only the move-away distance, default 35 px (REQ-F15, REQ-F67; AC-63–AC-65 Pass in cursor dwell, scripted; AC-63 and AC-64 by gaze Pass at 10 px)**; **2026-12-06: the diagnostic report reads no input report and holds no gaze (REQ-F80 amended, AC-66); a host can leave it out of its build (REQ-F112, for SimonSays Gaze)**; **2026-12-07: a live gaze check opened from the dwell window specified, to see on screen where a tracker's gaze lands with nothing kept (REQ-F113, planned)** |
-| **Version** | 1.28 (2026-12-07) |
+| **Status** | Active — Phases A–D + Stream Engine provider implemented; HID gaze verified on Irisbond Hiru; Tobii direct gaze verified on 4C + PCEye5; REQ-F80 dump location moved under a debug\ subfolder 2026-07-29; Stream Engine licensing basis recorded and pinned by REQ-N08; **the Auto detector's timer was dead until 2026-09-21 (see REQ-F24) — every Auto decision path is implemented but has never executed in the field**; 2026-10-18: a switched-off Tobii tracker resolves Auto to Off (REQ-F29/F94, AC-20 Pass); 2026-10-19: "move away to re-arm" after dwell activations (REQ-F95, AC-21 Pass); 2026-10-22: 64-bit gaze helper for the Eye Tracker 5's 64-bit-only engine (REQ-F96–F101, §6.11) — gaze dwell, tracking off/on and vendor coexistence verified on the ET5 (AC-23–AC-26 Pass), 4C regression pending (AC-27); licensing basis re-checked against Tobii EULA v3.0 (§18); diagnostic report no longer written at startup — on demand from the dwell window's button (REQ-F80 amended, REQ-F102); 2026-10-23: Tobii background services alone no longer turn on cursor dwell in Auto (REQ-F28/F31 amended, AC-35–AC-37 Pass); 2026-10-24: gaze hover highlight (REQ-F103, AC-39/40 Pass); lock-on delay before the progress starts (REQ-F104, partly verified); 2026-10-25: "HID eye tracker" option available for Tobii trackers and gaze-only (REQ-F63 amended, §8.3); release builds always include the helper and the installer verifies it (REQ-N10/N11, AC-47–AC-49); 2026-11-04: Auto presence-only → cursor dwell verified with the Irisbond Hiru in mouse mode (AC-13 Pass), so every Auto outcome has now run in the field; **per-button dwell behaviours for other hosts added 2026-11-16 (REQ-F106 to REQ-F108): repeat while held, second stage, own dwell time; no SimonSays button uses them**; **2026-11-17: the dwell window can be hosted by another application (REQ-F109): host-neutral entry point, dialog helpers in `SSDialogUtils`, template in `SSDwellDialog.rc`; SimonSays unchanged (AC-55 Pass, 2026-11-18)**; **2026-11-18: the 64-bit helper is named `SSGazeHelper64.exe` (was `SimonSaysGaze64.exe`), REQ-F97; version 0.7.1**; **2026-11-22: the mode choices can be chosen by dwell, except Off (REQ-F110)**; **2026-11-24: a dwell goes on anywhere on the button and survives a short time off it (*LeaveGrace*, 150 ms, registry only); a fire ends every other dwell; the tolerance radius is only the move-away distance (REQ-F12, REQ-F15, REQ-F111, from SimonSays Gaze's SPK-12)**; **2026-11-25: within the tolerance radius around a button a dwell goes on as if on it, unless the point is on another button; time away from the button pauses the dwell instead of running on (REQ-F12, REQ-F15); default tolerance radius 25 px (was 35)**; **2026-11-27: the margin has its own value, `Dwell Margin Px` (default 10 px after gaze trials, registry only), and the tolerance radius is again only the move-away distance, default 35 px (REQ-F15, REQ-F67; AC-63–AC-65 Pass in cursor dwell, scripted; AC-63 and AC-64 by gaze Pass at 10 px)**; **2026-12-06: the diagnostic report reads no input report and holds no gaze (REQ-F80 amended, AC-66); a host can leave it out of its build (REQ-F112, for SimonSays Gaze)**; **2026-12-07: a live gaze check opened from the dwell window, to see on screen where a tracker's gaze lands with nothing kept: specified, then built the same day (REQ-F113; AC-68 to AC-70 Pass, AC-71 Pass in SimonSays)** |
+| **Version** | 1.29 (2026-12-07) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 
 ---
@@ -309,14 +309,15 @@ force one.
   developer request; OptiKey calls the equivalent "lock-on time").*
   *(Added 2026-10-24; AC-41/AC-42 Pass; AC-43 Pass, gaze part confirmed 2026-11-04.)*
 - **REQ-F105 [Done]** *(numbered out of range; dwell window UI.)* THE dwell
-  window's five push buttons (Progress color..., Save diagnostic report...,
-  Reset, OK, Cancel) SHALL be dwell-able `SSButton`s via
+  window's six push buttons (Progress color..., Save diagnostic report...,
+  Check gaze position..., Reset, OK, Cancel) SHALL be dwell-able `SSButton`s via
   `SSButton::ConvertDialogPushButtons` ([`ssbutton.spec.md`](ssbutton.spec.md)
   BTN-F75), armed 750 ms after the window opens. Because the dwell timing is
   edited live here, a short dwell time also applies to these buttons at once;
   the arming delay and REQ-F95 re-arm keep the window from pressing a button
   on its own as it opens. The two probes are unchanged. Verified by BTN
-  AC-18/AC-19. *(Added 2026-10-31.)*
+  AC-18/AC-19. *(Added 2026-10-31. Check gaze position... added 2026-12-07,
+  REQ-F113.)*
 - **REQ-F106 [Done*]** *(numbered out of range; belongs to this section.)*
   WHERE a button is set to **repeat while held**
   (`SSButton::SetDwellRepeat( RepeatWhileHeld, intervalMs )`), AFTER a dwell
@@ -588,8 +589,8 @@ force one.
   and a host (`SSDwellWindowHost`) that supplies the window's strings by
   their ids, whether the UI language is right-to-left, the progress colour
   Reset restores, and whether the progress-colour button, the Save
-  diagnostic report button and, once it is built, the Check gaze position
-  button (REQ-F113) are shown (all by default). The window SHALL
+  diagnostic report button and the Check gaze position button (REQ-F113)
+  are shown (all by default). The window SHALL
   depend on none of `utils.cpp`, the string tables or `Settings`; the slider
   and right-to-left helpers it uses live in `SSDialogUtils` and its template
   in `resources/SSDwellDialog.rc`. SimonSays' entry point
@@ -651,8 +652,8 @@ force one.
   reports, raw and mapped to pixels — and its min/max range summary are
   removed, so the report holds no gaze. Checking the gaze mapping of a new
   device is left to a live on-screen check that keeps gaze in memory,
-  specified 2026-12-07 as REQ-F113 (planned); until it is built §13 uses
-  the LOOK probe. A host can leave the report out of its build, REQ-F112.
+  REQ-F113 (specified and built 2026-12-07). A host can leave the report
+  out of its build, REQ-F112.
   On 2026-12-07 the developer decided that the report does not say either
   whether input reports arrive or at what rate.)*
 - **REQ-F102 [Done]** THE dwell window SHALL provide a **Save diagnostic
@@ -680,16 +681,20 @@ force one.
   host also hides the REQ-F102 button (REQ-F109). SimonSays leaves the
   switch undefined, so its report is unchanged. *(Added 2026-12-06 for
   SimonSays Gaze, which builds the report out.)*
-- **REQ-F113 [Planned]** *(numbered out of range; belongs to this section.)*
+- **REQ-F113 [Done*]** *(numbered out of range; belongs to this section.)*
   THE dwell window SHALL provide a **Check gaze position…** button
   (`IDC_DWELL_CHECK_BUTTON`, right column below the Save diagnostic report
   button, or in its place when the host hides that button; §11), dwell-able
   like the window's other push buttons (REQ-F105). WHEN it is pressed, THE
   SYSTEM SHALL open the **gaze check**: a window, modal over the dwell
   window, that covers the whole primary monitor, where gaze is mapped
-  (REQ-F72, §17), and stays above every window of the app while it is
-  open, SimonSays' bar included, also after the bar re-asserts its topmost
-  place ([`taskbar.spec.md`](taskbar.spec.md) TBR-F03). The check SHALL
+  (REQ-F72, §17), and stays above every window of the app that takes
+  input while it is open, SimonSays' bar included, also after such a
+  window puts itself on top again, as the bar does
+  ([`taskbar.spec.md`](taskbar.spec.md) TBR-F03); a click-through window
+  of the app (`WS_EX_TRANSPARENT`, such as a host's gaze marker) is left
+  where it is. Windows of other applications are not moved: a topmost one,
+  such as an on-screen keyboard, can stay over it. The check SHALL
   show five marks, one near each corner (`DWELL_CHECK_MARK_INSET` from both
   edges) and one at the centre, and a dot at the latest direct-gaze point
   from `GazeProviderChain::GetHidSample` (the point gaze dwell uses, §8.3:
@@ -703,7 +708,7 @@ force one.
   send any gaze sample or anything derived from one: it keeps only the
   point it last drew, in memory, replaced on each redraw and discarded when
   it closes (REQ-N08). THE check SHALL close WHEN its **Close** button is
-  pressed or dwelled on, WHEN Esc is pressed, or by itself
+  pressed or dwelled on, WHEN Esc or Enter is pressed, or by itself
   `DWELL_CHECK_TIMEOUT_MS` after it opened, showing the seconds left, so
   that it can be left by gaze even when the mapping under test is wrong.
   Close SHALL be an `SSButton` below the centre mark, clear of every mark,
@@ -728,7 +733,13 @@ force one.
   a new tracker's gaze mapping (§13), which the report cannot show since it
   holds no gaze (REQ-F80). Developer decisions, the same day: a full-screen
   window of its own, opened from the dwell window; direct gaze from either
-  backend; offered by SimonSays Gaze too. AC-68 to AC-71.)*
+  backend; offered by SimonSays Gaze too. AC-68 to AC-71.)* *(Built
+  2026-12-07: `IDD_DWELL_CHECK_DIALOG` in `SSDwellDialog.rc`, the code in
+  `SSDwellWindow.cpp`, the five texts in all 18 languages. Developer
+  decision the same day: the check stays above the app's windows that
+  take input and leaves its click-through ones where they are. AC-68 to
+  AC-70 Pass the same day, AC-71 in SimonSays; Done* until SimonSays Gaze
+  has run AC-71's host part.)*
 
 ### 6.10 Tobii Stream Engine provider (Layer 1 backend)
 
@@ -876,7 +887,7 @@ single build covers both.*
   no other process). *(Amended 2026-10-22.)* The gaze check of REQ-F113
   adds one more place: while it is open, the one point it last drew (in
   memory, replaced on each redraw, discarded when it closes). *(Amended
-  2026-12-07; planned with REQ-F113.)*
+  2026-12-07 with REQ-F113.)*
   *The Tobii end-user licence (v3.0, Tobii Tech AB) §1.1 grants Interactive
   Use — Data as user input for interactive experiences in games or other
   software — excluding the right to store or transfer Data to another
@@ -960,10 +971,10 @@ single build covers both.*
 | `include/SSGazeHelperProtocol.h` | Helper ↔ app shared record + sequence-counter read/write (REQ-F98) |
 | `SimonSaysGaze64/SimonSaysGaze64.vcxproj` / `SimonSaysGaze64/main.cpp` | Stream Engine host for the other architecture: x64 `SSGazeHelper64.exe`, Win32 `SSGazeHelper32.exe` (REQ-F96–F100) |
 | `include/SSDwellModeDetector.h` | Detector + `MouseMotionClassifier` (header-only) |
-| `include/SSDwellWindow.h` / `src/SSDwellWindow.cpp` | Dwell settings window + probes; the host-neutral entry point and `SSDwellWindowHost` (REQ-F109) |
+| `include/SSDwellWindow.h` / `src/SSDwellWindow.cpp` | Dwell settings window + probes + the gaze check (REQ-F113); the host-neutral entry point and `SSDwellWindowHost` (REQ-F109) |
 | `src/SSDwellWindowSimonSays.cpp` | SimonSays' entry point (`Settings`) and its host: strings, RTL, accent colour (REQ-F109) |
 | `include/SSDialogUtils.h` / `src/SSDialogUtils.cpp` | Slider and right-to-left dialog helpers, moved unchanged from `utils.cpp` so another host can compile the window (REQ-F109); `utils.h` includes the header |
-| `resources/SSDwellDialog.rc` | The window's dialog template, included by `SimonSays.rc` through TEXTINCLUDE 3 (REQ-F109) |
+| `resources/SSDwellDialog.rc` | The window's dialog template and the gaze check's (`IDD_DWELL_CHECK_DIALOG`, REQ-F113), included by `SimonSays.rc` through TEXTINCLUDE 3 (REQ-F109) |
 
 ### 7.3 Modified files
 
@@ -1203,7 +1214,7 @@ bool ShowDwellSettingsDialog(HWND owner, HINSTANCE, Settings&);  // true on OK (
 bool ShowDwellSettingsDialog(HWND owner, HINSTANCE, SSDwellValues&, SSDwellWindowHost&);  // REQ-F109
 // SSDwellWindowHost: Text(stringId), IsRtl(), DefaultProgressColor(),
 //                    ShowProgressColor() = true, ShowDiagnosticReport() = true,
-//                    ShowGazeCheck() = true   // REQ-F113, planned
+//                    ShowGazeCheck() = true   // REQ-F113
 ```
 
 ---
@@ -1216,7 +1227,7 @@ bool ShowDwellSettingsDialog(HWND owner, HINSTANCE, SSDwellValues&, SSDwellWindo
   (REQ-N09, 496 × 255 DLU): intro, mode, sliders, color and the re-arm checkbox
   on the left; the **Detect** and **Detected** groups on the right; Reset /
   OK / Cancel along the bottom. *(Layout amended 2026-10-21; 30 DLU taller
-  since 2026-10-24 for the lock-on slider.)* Controls (`resource.h` IDs `IDC_DWELL_*` 6001–6033):
+  since 2026-10-24 for the lock-on slider.)* Controls (`resource.h` IDs `IDC_DWELL_*` 6001–6034):
   intro text; **Activation mode** group with auto-radios Auto/Mouse/HID/Off; four
   sliders (`msctls_trackbar32`) + numeric edits, in this order: **lock-on delay
   (0–500 ms, REQ-F104)**, **dwell time (300–2000 ms)**, **tolerance (15–80 px)**,
@@ -1228,8 +1239,8 @@ bool ShowDwellSettingsDialog(HWND owner, HINSTANCE, SSDwellValues&, SSDwellWindo
   **Detected** group with three signal lines (HID / eye-control app / Windows Eye
   Control), refreshed on a ~2 s timer; a **Save diagnostic report…** button
   (`IDC_DWELL_DUMP_BUTTON`, 253,163 140×14 DLU, REQ-F102) below the Detected
-  group; *(planned, REQ-F113)* a **Check gaze position…** button
-  (`IDC_DWELL_CHECK_BUTTON`, 6034, 253,181 140×14 DLU) below it, moved to
+  group; a **Check gaze position…** button (REQ-F113,
+  `IDC_DWELL_CHECK_BUTTON`, 6034, 253,181 140×14 DLU) below it, moved to
   253,163 when the host hides the report button, next in Tab order, the
   dialog keeping its size; a bottom-left **Reset** button
   (`IDC_DWELL_RESET`, REQ-F67) restoring first-run defaults; **OK / Cancel**.
@@ -1239,15 +1250,23 @@ bool ShowDwellSettingsDialog(HWND owner, HINSTANCE, SSDwellValues&, SSDwellWindo
   `updateRtlExStyle` + `ApplyRtlStylesCallback`.
 - **Entry points**: tray menu item `ID_TRAY_DWELL` ("Gaze / Dwell-click…") and
   accelerator **F3** `ID_DWELL_OPEN`.
-- **Gaze check** (REQ-F113, planned): a borderless window over the whole
-  primary monitor, in the system window colour. The five marks are rings
+- **Gaze check** (REQ-F113): `IDD_DWELL_CHECK_DIALOG` (110, in
+  `SSDwellDialog.rc`), a borderless topmost window sized at run time to
+  the whole primary monitor, in the system window colour, not mirrored in
+  a right-to-left language. The five marks are rings
   `DWELL_CHECK_MARK_SIZE` across with a point at their centre, in the
-  system text colour; the dot is a disc `DWELL_CHECK_DOT_SIZE` across in
-  the dwell progress colour, drawn over the marks, so a dot inside a ring
-  is on target. The instruction, the seconds left and, while no gaze is
-  live, the no-gaze line are centred between the top marks and the centre
-  mark, in the dwell window's font; Close is centred below the centre
-  mark, clear of every mark.
+  system text colour, their centres `DWELL_CHECK_MARK_INSET` in from both
+  edges near each corner and at the centre of the screen; the dot is a
+  disc `DWELL_CHECK_DOT_SIZE` across in the dwell progress colour with a
+  thin edge in the text colour (so a pale colour still shows), drawn over
+  the marks, so a dot inside a ring is on target. The instruction, the
+  seconds left and, while no gaze is live, the no-gaze line are centred
+  between the top marks and the centre mark, in the dwell window's font,
+  reading right to left in a right-to-left language. Close (`IDCANCEL`,
+  100 × 24 DLU, the default button) is centred with its top one
+  `DWELL_CHECK_MARK_SIZE` below the centre ring, clear of every mark, and
+  has the focus, so Esc and Enter close the check. Only what changes is
+  redrawn, off screen and copied in one go, so the dot does not flicker.
 
 ### 11.1 Accelerators (current, after the F3/F7 swap)
 
@@ -1276,8 +1295,8 @@ accelerator in the normal message loop).
 | ~~Detector cursor sample~~ | retired in v1.6 (timer id 3 freed) | — |
 | Diagnostic dump switch | `SSGAZE_ENABLE_HID_DUMP` = 0 (dump on request: button or `SIMONSAYS_HID_DUMP`; 1 forces it at every startup) | `SSGazeReader.cpp` |
 | Diagnostic report built out | `SSGAZE_NO_DIAGNOSTIC_DUMP` undefined (a host project defines it to leave the report out, REQ-F112) | host project's preprocessor definitions |
-| Gaze check redraw / closes by itself after | 33 ms / 60 s (REQ-F113, planned) | `SSDwellWindow.cpp` `DWELL_CHECK_REDRAW_MS` / `DWELL_CHECK_TIMEOUT_MS` |
-| Gaze check marks' inset from both edges / mark size / dot size | 60 / 40 / 20 px at 96 DPI, scaled by the check window's DPI (REQ-F113, planned) | `SSDwellWindow.cpp` `DWELL_CHECK_MARK_INSET` / `DWELL_CHECK_MARK_SIZE` / `DWELL_CHECK_DOT_SIZE` |
+| Gaze check redraw / closes by itself after | 33 ms / 60 s (REQ-F113) | `SSDwellWindow.cpp` `DWELL_CHECK_REDRAW_MS` / `DWELL_CHECK_TIMEOUT_MS` |
+| Gaze check corner marks' centres in from both edges / mark size / dot size | 60 / 40 / 20 px at 96 DPI, scaled by the check window's DPI (REQ-F113) | `SSDwellWindow.cpp` `DWELL_CHECK_MARK_INSET` / `DWELL_CHECK_MARK_SIZE` / `DWELL_CHECK_DOT_SIZE` |
 | Detector passive refresh | 3000 ms | `TIMER_DWELL_DETECT` (id `3`; must stay unique among the main window's timer ids — see the REQ-F24 note) |
 | Gaze router poll | 50 ms | `TIMER_DWELL_GAZE` |
 | Device-change debounce | 800 ms | `TIMER_DWELL_DEVCHANGE` |
@@ -1304,8 +1323,8 @@ To bring up a **new** HID eye tracker on any machine:
    lands (REQ-F80, amended 2026-12-06).
 3. Encode findings in `SSGazeReader.cpp` (`kGazeUsageX/Y` + `SelectGazeFields` +
    `MapGazeUmToPx`). Validate live with the dwell window's **Check gaze
-   position…** (REQ-F113, planned; until it is built, with the LOOK probe,
-   which fires only if the mapped gaze lands on it). Look at each of the
+   position…** (REQ-F113; the LOOK probe, which fires only if the mapped
+   gaze lands on it, is a coarser check). Look at each of the
    five marks in turn: with a right mapping the dot lands inside each
    ring. A swapped axis puts the dot for the top-right mark near the
    bottom-left one; an inverted axis mirrors the dot left to right or top
@@ -1918,7 +1937,7 @@ appverif -disable * -for SimonSays.exe
   summary". No build imports or names a networking DLL. Build gate the
   same day: Debug and Release Win32 and `SimonSaysGaze64` Debug and Release
   x64 clean, x64 Release with its known warnings only.)*
-- **AC-68 (REQ-F113) [Pending]** With a tracker streaming (the developer's
+- **AC-68 (REQ-F113) [Pass]** With a tracker streaming (the developer's
   Eye Tracker 5; a HID tracker such as the Irisbond Hiru when at hand),
   **Check gaze position…** opens the gaze check over the whole primary
   screen, above SimonSays' bar, with its five marks; looking at each mark
@@ -1928,7 +1947,17 @@ appverif -disable * -for SimonSays.exe
   lands near the bottom-left one. *(By the developer at the tracker: the
   dot is read only by the person looking, and no script captures the check
   while gaze is shown.)*
-- **AC-69 (REQ-F113) [Pending]** Dwelling on Close by gaze closes the
+  *(2026-12-07, by the developer at their tracker, against Release Win32
+  on a fresh English profile: looking at each mark in turn brought the
+  dot inside its ring. In a throwaway build with X and Y swapped in both
+  the Tobii engine's and the HID reader's mapping, looking at the centre
+  mark brought the dot onto it; with the eyes kept on the top-right mark,
+  the dot was not there but near the bottom-left corner; the check closed
+  by itself at the 60 s mark. A first try without those steps could not
+  tell where the dot was, since looking for it moves it. With nobody in
+  front of the tracker, a scripted capture of the whole check showed the
+  no-gaze line and no dot.)*
+- **AC-69 (REQ-F113) [Pass]** Dwelling on Close by gaze closes the
   check, and with the default settings nothing in the dwell window under
   it fires; Close by cursor dwell and Esc close it too; left alone, it
   closes by itself after 60 s, counting the seconds down; opened under a
@@ -1937,13 +1966,44 @@ appverif -disable * -for SimonSays.exe
   *(By gaze: the developer. The rest scripted, with nobody in front of the
   tracker, so no dot is shown, and the user's mouse held as for every
   clicking test.)*
-- **AC-70 (REQ-F113, REQ-N08) [Pending]** By inspection, the check's code
+  *(2026-12-07, scripted against Release Win32 on fresh English profiles,
+  with nobody in front of the tracker, so the dwell window forced cursor
+  dwell, and the developer's mouse held: Esc closed the check; cursor dwell
+  on Close closed it after 748 ms (lock-on 250 + dwell time 500 ms); opened
+  by a click under the resting cursor, Close started no dwell in 3 s, then
+  closed the check 749 ms after the cursor moved 3 px; with the dwell
+  window's own Check gaze position… button placed under Close, nothing
+  under the cursor fired in the 2.5 s after either close. Left alone, the
+  check closed by itself after 60.05 s, seen from outside, in a run of its
+  own (in an earlier run it closed after 20 s, cut short by something that
+  pressed Close: a glance at the screen, which turns the forcing to gaze
+  dwell, or a key). The countdown read 59, then 56 three seconds
+  later. The dwell window's values were unchanged after six openings.
+  In a short run with the mode saved as Off, once the check had closed,
+  cursor dwell fired the LOOK probe about 730 ms after the cursor reached
+  it (lock-on + dwell time = 750 ms): the dwell window's forcing held.
+  Also checked: the check covers the primary monitor (1920 × 1080), is
+  topmost, and lies above the bar, the Categories window and the dwell
+  window; Categories put on top again was back below it 250 ms later, and
+  the bar put on top again stayed below it.)*
+  *(By gaze, the same day, the developer at their tracker, with the dwell
+  window moved so that its own Check gaze position… button lay under
+  Close: dwelling on Close by gaze closed the check, and nothing under it
+  fired in the 3 s after (the check did not open again).)*
+- **AC-70 (REQ-F113, REQ-N08) [Pass]** By inspection, the check's code
   passes no gaze value to a file, registry, clipboard, logging or socket
   API, puts no gaze-derived figure into any window text, and keeps one
   drawn point, discarded on close. Scripted: while the app runs, opening
   and closing the check and cancelling the dwell window change nothing in
   the app-data folder or the app's registry key.
-- **AC-71 (REQ-F113, REQ-N09, REQ-F109) [Pending]** The new button's label
+  *(2026-12-07. By inspection of the check's code in `SSDwellWindow.cpp`:
+  the `GetHidSample` point only places the drawn dot; no file, registry,
+  clipboard, logging or socket call; the window texts are the host's fixed
+  strings. Scripted, with the run of AC-69: across six openings and
+  closings of the check and the dwell window's Cancel, the exported
+  registry key and the app-data folder's files, sizes and times were
+  unchanged, and the check's window texts held no digit.)*
+- **AC-71 (REQ-F113, REQ-N09, REQ-F109) [Pass — SimonSays part]** The new button's label
   is not clipped in English, German, Basque, Russian or the mirrored
   Arabic layout; Tab reaches it after the report button and before Reset /
   OK / Cancel; the dwell window keeps its size; the check's texts read
@@ -1951,6 +2011,19 @@ appverif -disable * -for SimonSays.exe
   check button in its place, and one that hides the check button gets the
   window as before. *(The host part to be run by SimonSays Gaze, like
   AC-56.)*
+  *(2026-12-07, scripted, fresh profiles: in English, German, Basque,
+  Russian and the mirrored Arabic layout the label fits its button (widest,
+  Basque, 198 of 241 px), Tab goes from the report button to Check gaze
+  position…, Reset, OK and Cancel, the button sits under the report button
+  in the same column, and the dwell window is 884 × 581 px in every
+  language, as before (its template is unchanged; the retaken help
+  screenshots match the old ones in size). In Arabic the check's
+  instruction and countdown read right to left (a capture of the text
+  band). The 18 dwell-window help screenshots were retaken with the
+  button. Build gate the same day: Debug and Release Win32 with the known
+  `utils.cpp` / `CategoryWindow.cpp` warnings only, x64 Debug and Release
+  with their known warnings, and the helper (`SimonSaysGaze64`) Debug and
+  Release x64 clean.)*
 Build gate: Debug **and** Release Win32 compile clean (only the pre-existing
 `CategoryWindow.cpp` / `utils.cpp` C4244 warnings; the `C4267` narrowing
 warnings appear on x64 only, where `size_t` is 64-bit), **and**
@@ -1996,8 +2069,8 @@ four clean; the x64 app build also clean.*
 | Tobii Stream Engine provider (REQ-F90–F93) | ✅ Done | **Field-verified 2026-07-07 on 4C + PCEye5**: Auto direct-gaze dwell + vendor coexistence with TD Control / WEC / no software (AC-17 Pass) |
 | 64-bit gaze helper (REQ-F96–F100) | ✅ Done | **Field-verified 2026-10-22 on the Eye Tracker 5**: helper route, gaze streaming + LOOK probe (AC-23), tracking off/on (AC-24), lifecycle (AC-25), Tobii Experience coexistence (AC-26). 4C still in-process with no helper (AC-27, 2026-10-23); AC-20 on the 4C and a no-Tobii machine not re-run. **2026-11-14:** the same project also builds the 32-bit helper for an x64 app (REQ-F96/F97 amended); AC-50 Pass (core part, 2026-11-15, 4C); AC-51 shown for the solution route only; AC-23–AC-26 not re-run after the change (no Eye Tracker 5 at hand) |
 | Stream Engine dump section (REQ-F101) | ✅ Done | Status only — no sensor-derived values, no device URL (AC-29 Pass) |
-| Gaze-free diagnostic report + build-out switch (REQ-F80 amended, REQ-F112) | ✅ Done | 2026-12-06: the HID capture and range summary are gone, the report reads no input report (AC-66, by inspection); `SSGAZE_NO_DIAGNOSTIC_DUMP` leaves the report out of a host's build (AC-67); the live on-screen check is specified as REQ-F113 (2026-12-07, planned) |
-| Live gaze check (REQ-F113) | ⛔ Planned | 2026-12-07: specified — opened from the dwell window, a full-screen window with five marks and the direct-gaze dot, left by Close, Esc or after 60 s, nothing kept (REQ-N08); offered by SimonSays Gaze too (a host flag, shown by default). The report still holds no counts. Not built: AC-68 to AC-71 pending |
+| Gaze-free diagnostic report + build-out switch (REQ-F80 amended, REQ-F112) | ✅ Done | 2026-12-06: the HID capture and range summary are gone, the report reads no input report (AC-66, by inspection); `SSGAZE_NO_DIAGNOSTIC_DUMP` leaves the report out of a host's build (AC-67); the live on-screen check is REQ-F113 (specified and built 2026-12-07) |
+| Live gaze check (REQ-F113) | ⚠️ Done* | 2026-12-07: specified and built — opened from the dwell window, a full-screen window with five marks and the direct-gaze dot, left by Close, Esc, Enter or after 60 s, nothing kept (REQ-N08); offered by SimonSays Gaze too (a host flag, shown by default). The report still holds no counts. Built the same day: AC-68 to AC-70 Pass (by gaze at the developer's tracker, with a swapped-axes build for AC-68; scripted: Esc, cursor dwell on Close, resting cursor, the 60 s close, z-order, the forced mode, nothing written), AC-71 Pass in SimonSays (the button in five languages); its host part with SimonSays Gaze |
 | Diagnostic report on demand (REQ-F80 amended, REQ-F102) | ✅ Done | 2026-10-22: no dump at startup unless `SIMONSAYS_HID_DUMP`; dwell-window button writes it on a background thread and opens Explorer (AC-30–AC-34 Pass); same day, RTL probe placement fixed (AC-22 correction) |
 | Stream Engine licensing basis (§18, REQ-N08) | ✅ Done | v1.8: Interactive Use under the user's own end-user licence; no storage or transfer (REQ-N08 / AC-19), no redistribution, no build-time dependency (REQ-N02), vendor stack unaffected (AC-17) |
 | WinRT gaze API provider (`Windows.Devices.Input.Preview`) | ⛔ Parked | Needs MSIX package identity (`gazeInput`) + CoreWindow (`GetForCurrentView`, no HWND interop); see §18 |

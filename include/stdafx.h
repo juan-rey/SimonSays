@@ -483,6 +483,13 @@ static const std::vector<LanguageInfo> SUPPORTED_LANGUAGES = {
 #define DWELL_APPLY_BUTTON_ID                         770
 #define DWELL_RESET_BUTTON_ID                         771
 #define DWELL_DUMP_BUTTON_ID                          772
+#define DWELL_CHECK_BUTTON_ID                         773  // dwell.spec.md REQ-F113
+
+// Gaze check (780-789, dwell.spec.md REQ-F113)
+#define DWELL_CHECK_INTRO_ID                          780
+#define DWELL_CHECK_NO_GAZE_ID                        781
+#define DWELL_CHECK_SECONDS_LEFT_ID                   782  // followed by the number
+#define DWELL_CHECK_CLOSE_ID                          783
 
 // --- 800-899  Board & category styles (board-style.spec.md STY-F53) --------
 #define IMPORT_BOARD_STYLE_REPLACE_TITLE_ID           800

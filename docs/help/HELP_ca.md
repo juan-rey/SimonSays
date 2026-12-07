@@ -174,6 +174,7 @@ Obre la configuració de Mirada / Clic per fixació (`F3`, el menú de la safata
   - **Detecta com fas servir el seguidor**: dos botons que ajuden l'aplicació a detectar si mous el cursor del ratolí amb un seguidor ocular o si simplement fas clic als botons.
   - **Detectat**: mostra el tipus de dispositiu detectat i més informació sobre el programari relacionat.
   - `Desa l'informe de diagnòstic...` (sota Detectat): escriu un informe sobre el teu seguidor ocular i el seu programari a `hid_dump.txt` i n'obre la carpeta, perquè el puguis enviar al suport.
+  - `Comprova la posició de la mirada...` (a sota): cobreix la pantalla amb una marca prop de cada cantonada i una altra al centre, i mostra un punt on el teu seguidor ocular situa la teva mirada (Irisbond Hiru en mode HID, o un seguidor Tobii). Mira cada marca per torns: el punt hauria de caure-hi dins. Si cau en un altre lloc, torna a calibrar el teu seguidor ocular; si no n'hi ha prou, explica al suport què veus. `Tanca` (també mirant-lo) o `Esc` el tanquen, i es tanca sol al cap de 60 segons. No es desa res.
   - Un botó `Restableix` (a baix a l'esquerra) torna tots els ajustos de fixació als valors predeterminats.
   - Un botó `D'acord` desa els canvis; `Cancel·lar` els descarta.
 

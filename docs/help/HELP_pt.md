@@ -174,6 +174,7 @@ Abra as definições de Olhar / Clique por fixação (`F3`, o menu da área de n
   - **Detetar como usa o dispositivo**: dois botões que ajudam a aplicação a detetar se move o cursor do rato com um dispositivo de seguimento ocular ou se simplesmente clica nos botões.
   - **Detetado**: mostra o tipo de dispositivo detetado e mais informações sobre o software relacionado.
   - `Guardar relatório de diagnóstico...` (por baixo de Detetado): escreve um relatório sobre o seu dispositivo de seguimento ocular e o respetivo software em `hid_dump.txt` e abre a pasta, para que o possa enviar ao suporte.
+  - `Verificar a posição do olhar...` (por baixo): cobre o ecrã com uma marca perto de cada canto e outra no centro, e mostra um ponto onde o seu dispositivo de seguimento ocular coloca o seu olhar (Irisbond Hiru em modo HID, ou um dispositivo Tobii). Olhe para cada marca, uma de cada vez: o ponto deve ficar dentro dela. Se ficar noutro sítio, volte a calibrar o seu dispositivo de seguimento ocular; se não chegar, descreva ao suporte o que vê. `Fechar` (também ao olhar para ele) ou `Esc` fecha-o, e fecha-se sozinho ao fim de 60 segundos. Nada é guardado.
   - Um botão `Repor` (em baixo à esquerda) repõe todas as definições de fixação nos valores predefinidos.
   - Um botão `OK` guarda as alterações; `Cancelar` descarta-as.
 

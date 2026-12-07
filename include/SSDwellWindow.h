@@ -45,6 +45,10 @@ public:
   // Save diagnostic report button (REQ-F102). SimonSays shows both.
   virtual bool ShowProgressColor() { return true; }
   virtual bool ShowDiagnosticReport() { return true; }
+  // Whether it shows its Check gaze position... button, which opens the gaze
+  // check (REQ-F113); in the report button's place when that one is hidden.
+  // SimonSays shows it.
+  virtual bool ShowGazeCheck() { return true; }
 };
 
 // The host-neutral entry point (REQ-F109): as below, with `values` in place of

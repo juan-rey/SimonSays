@@ -5,6 +5,8 @@ Beta Releases
 -------------
 
 2026-12-?? tentative Version 0.7.1?
+   - New features:
+     * The Gaze / Dwell-click window (`F3`) has a new `Check gaze position...` button. It covers the screen with a mark near each corner and one in the centre, and shows a dot where your eye tracker places your gaze, so you can see at once whether your gaze lands where you look, right up to the corners. It works with the trackers SimonSays reads directly (Irisbond Hiru in HID mode, Tobii trackers), and says so when no gaze arrives. `Close` (also by looking at it) or `Esc` closes it, and it closes by itself after 60 seconds. Nothing is saved or sent: the dot is only drawn. For developers and other programs built on SimonSays' gaze code: their Gaze / Dwell-click window shows the button too, unless they leave it out.
    - Fixes and improvements:
      * Fixed SimonSays closing unexpectedly in gaze dwell when you looked at a button of another program built with the same `SSButton` control. SimonSays now ignores such buttons: they belong to the other program.
      * For developers and other programs built on SimonSays' gaze code: a 64-bit build can now read Tobii trackers whose software installs only a 32-bit engine (Eye Tracker 4C, PCEye 5), through a small 32-bit helper (`SSGazeHelper32.exe`) built from the same code as the existing 64-bit one. The SimonSays you install is the 32-bit build and is not changed by this.

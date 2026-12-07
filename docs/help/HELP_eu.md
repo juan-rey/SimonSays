@@ -174,6 +174,7 @@ Ireki Begirada / Finkatze-klika ezarpenak (`F3`, erretiluko menua edo ezarpeneta
   - **Antzeman nola erabiltzen duzun jarraitzailea**: bi botoi, aplikazioari laguntzen diotenak antzematen saguaren kurtsorea begi-jarraitzaile batekin mugitzen duzun ala botoietan klik egiten duzun besterik ez.
   - **Antzemanda**: antzemandako gailu mota eta lotutako softwareari buruzko informazio gehiago erakusten ditu.
   - `Gorde diagnostiko-txostena...` (Antzemanda atalaren azpian): zure begi-jarraitzaileari eta haren softwareari buruzko txosten bat idazten du `hid_dump.txt` fitxategian eta haren karpeta irekitzen du, laguntza-zerbitzura bidal dezazun.
+  - `Egiaztatu begiradaren kokapena...` (haren azpian): pantaila estaltzen du izkina bakoitzaren ondoan marka batekin eta erdian beste batekin, eta puntu bat erakusten du zure begi-jarraitzaileak zure begirada jartzen duen tokian (Irisbond Hiru HID moduan, edo Tobii jarraitzaile bat). Begiratu marka bakoitzari txandaka: puntuak haren barruan egon behar du. Beste nonbait badago, kalibratu berriro zure begi-jarraitzailea; horrek laguntzen ez badu, kontatu laguntza-zerbitzuari zer ikusten duzun. `Itxi` botoiak (hari begiratuta ere) edo `Esc` teklak ixten dute, eta bere kabuz ixten da 60 segundoren buruan. Ez da ezer gordetzen.
   - `Berrezarri` botoiak (behean ezkerrean) finkapenaren ezarpen guztiak balio lehenetsietara itzultzen ditu.
   - `Ados` botoiak aldaketak gordetzen ditu; `Utzi` botoiak baztertu egiten ditu.
 

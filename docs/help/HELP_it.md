@@ -174,6 +174,7 @@ Apri le impostazioni di Sguardo / Clic a fissazione (`F3`, il menu dell'area di 
   - **Rileva come usi il tracker**: due pulsanti che aiutano l'applicazione a capire se muovi il cursore del mouse con un tracker oculare o se semplicemente fai clic sui pulsanti.
   - **Rilevato**: mostra il tipo di dispositivo rilevato e altre informazioni sul software collegato.
   - `Salva rapporto di diagnostica...` (sotto Rilevato): scrive un rapporto sul tuo tracker oculare e sul suo software in `hid_dump.txt` e ne apre la cartella, così puoi inviarlo al supporto.
+  - `Verifica posizione dello sguardo...` (sotto): copre lo schermo con un segno vicino a ogni angolo e uno al centro, e mostra un punto dove il tuo tracker oculare colloca il tuo sguardo (Irisbond Hiru in modalità HID, o un tracker Tobii). Guarda ogni segno a turno: il punto dovrebbe cadere al suo interno. Se cade altrove, ricalibra il tuo tracker oculare; se non basta, descrivi al supporto ciò che vedi. `Chiudi` (anche guardandolo) o `Esc` lo chiude, e si chiude da solo dopo 60 secondi. Non viene salvato nulla.
   - Un pulsante `Reimposta` (in basso a sinistra) riporta tutte le impostazioni di fissazione ai valori predefiniti.
   - Un pulsante `OK` salva le modifiche; `Annulla` le scarta.
 

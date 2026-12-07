@@ -42,6 +42,23 @@
 // (wParam 1 = saved, 0 = failed) — REQ-F102.
 #define WM_DWELL_DUMP_DONE ( WM_APP + 0x51 )
 
+// The gaze check (REQ-F113, section 12): its redraw cadence, the time after
+// which it closes by itself, and its sizes in pixels at 96 DPI, scaled by the
+// check window's DPI.
+#define DWELL_CHECK_REDRAW_MS  33
+#define DWELL_CHECK_TIMEOUT_MS 60000
+#define DWELL_CHECK_MARK_INSET 60  // from both edges to a corner mark's centre
+#define DWELL_CHECK_MARK_SIZE  40  // a mark's ring, across
+#define DWELL_CHECK_DOT_SIZE   20  // the gaze dot, across
+#define DWELL_CHECK_TIMER_ID   1
+
+// Posted to the gaze check so that it lays itself out again once Windows has
+// handled a DPI or display change.
+#define WM_DWELL_CHECK_RELAYOUT ( WM_APP + 0x52 )
+#ifndef WM_DPICHANGED
+#define WM_DPICHANGED 0x02E0
+#endif
+
 namespace
 {
   template <typename T> T ClampValue( T v, T lo, T hi ) { return v < lo ? lo : ( v > hi ? hi : v ); }
@@ -165,6 +182,7 @@ namespace
     SetDlgItemText( hDlg, IDC_DWELL_SIGNALS_GROUP, host.Text( DWELL_SIGNALS_GROUP_ID ).c_str() );
     SetDlgItemText( hDlg, IDC_DWELL_RESET, host.Text( DWELL_RESET_BUTTON_ID ).c_str() );
     SetDlgItemText( hDlg, IDC_DWELL_DUMP_BUTTON, host.Text( DWELL_DUMP_BUTTON_ID ).c_str() );
+    SetDlgItemText( hDlg, IDC_DWELL_CHECK_BUTTON, host.Text( DWELL_CHECK_BUTTON_ID ).c_str() );
     SetDlgItemText( hDlg, IDOK, host.Text( SETTINGS_OK_BUTTON_ID ).c_str() );
     SetDlgItemText( hDlg, IDCANCEL, host.Text( SETTINGS_CANCEL_BUTTON_ID ).c_str() );
 
@@ -178,6 +196,25 @@ namespace
     {
       EnableWindow( GetDlgItem( hDlg, IDC_DWELL_DUMP_BUTTON ), FALSE );
       ShowWindow( GetDlgItem( hDlg, IDC_DWELL_DUMP_BUTTON ), SW_HIDE );
+    }
+
+    // REQ-F113: the gaze check button, in the report button's place when the
+    // host leaves the report out; Tab still reaches it before Reset.
+    if( !host.ShowGazeCheck() )
+    {
+      EnableWindow( GetDlgItem( hDlg, IDC_DWELL_CHECK_BUTTON ), FALSE );
+      ShowWindow( GetDlgItem( hDlg, IDC_DWELL_CHECK_BUTTON ), SW_HIDE );
+    }
+    else if( !host.ShowDiagnosticReport() )
+    {
+      // The whole rect is mapped, as for the probes, so a mirrored dialog works.
+      RECT rc;
+      GetWindowRect( GetDlgItem( hDlg, IDC_DWELL_DUMP_BUTTON ), &rc );
+      MapWindowPoints( HWND_DESKTOP, hDlg, reinterpret_cast<POINT *>( &rc ), 2 );
+      SetWindowPos( GetDlgItem( hDlg, IDC_DWELL_CHECK_BUTTON ), nullptr,
+        rc.left < rc.right ? rc.left : rc.right, rc.top,
+        rc.right > rc.left ? rc.right - rc.left : rc.left - rc.right, rc.bottom - rc.top,
+        SWP_NOZORDER | SWP_NOACTIVATE );
     }
   }
 
@@ -211,6 +248,374 @@ namespace
     if( font ) btn.SetFont( font );
     btn.SetDwellEnabled( dwellEnabled );
   }
+
+  // --- The gaze check (REQ-F113) --------------------------------------------
+  // A window over the whole primary screen with five marks and a dot where
+  // direct gaze lands (GetHidSample: the point gaze dwell uses, section 8.3),
+  // so that a wrong axis, range or offset shows at once. It keeps the one
+  // point it last drew, in memory, and nothing else derived from gaze
+  // (REQ-N08): no figure is drawn or put into a window text, nothing is
+  // written, and the point goes when the check closes.
+  struct GazeCheckContext
+  {
+    SSDwellWindowHost * host = nullptr;
+    bool         rtl = false;
+    std::wstring intro, noGaze, secondsLabel; // the host's texts
+    DWORD        openedTick = 0;
+    int          secondsLeft = 0;             // the countdown shown
+    bool         hasDot = false;              // a dot is drawn...
+    POINT        dot = { 0, 0 };              // ...centred here (client px, clamped)
+    RECT         introRect = {}, secondsRect = {}, noGazeRect = {};
+  };
+
+  // GetDpiForWindow exists from Windows 10 (1607) on; it is looked up at run
+  // time so that SimonSays keeps starting where it is missing. A DPI-unaware
+  // window, as SimonSays' are, gets 96 either way, and Windows scales it.
+  UINT GazeCheckDpi( HWND hwnd )
+  {
+    typedef UINT( WINAPI * GetDpiForWindowFn )( HWND );
+    static const GetDpiForWindowFn getDpi = reinterpret_cast<GetDpiForWindowFn>(
+      GetProcAddress( GetModuleHandleW( L"user32.dll" ), "GetDpiForWindow" ) );
+    const UINT dpi = getDpi ? getDpi( hwnd ) : 0;
+    return dpi ? dpi : 96;
+  }
+
+  int GazeCheckScale( int px96, UINT dpi ) { return MulDiv( px96, (int) dpi, 96 ); }
+
+  // The marks' centres: DWELL_CHECK_MARK_INSET in from both edges near each
+  // corner, and the centre of the screen.
+  void GazeCheckMarks( const RECT & client, UINT dpi, POINT marks[5] )
+  {
+    const int inset = GazeCheckScale( DWELL_CHECK_MARK_INSET, dpi );
+    marks[0] = { inset, inset };
+    marks[1] = { client.right - inset, inset };
+    marks[2] = { inset, client.bottom - inset };
+    marks[3] = { client.right - inset, client.bottom - inset };
+    marks[4] = { client.right / 2, client.bottom / 2 };
+  }
+
+  // The dot's square around its (clamped) centre.
+  RECT GazeCheckDotRect( POINT c, UINT dpi )
+  {
+    const int d = GazeCheckScale( DWELL_CHECK_DOT_SIZE, dpi );
+    return { c.x - d / 2, c.y - d / 2, c.x - d / 2 + d, c.y - d / 2 + d };
+  }
+
+  // Covers the primary screen, measured as both gaze mappings measure it
+  // (SM_CXSCREEN, SM_CYSCREEN), so that the dot and the window agree; then
+  // places Close and the texts.
+  void LayoutGazeCheck( HWND hDlg, GazeCheckContext & ctx )
+  {
+    SetWindowPos( hDlg, HWND_TOPMOST, 0, 0, GetSystemMetrics( SM_CXSCREEN ), GetSystemMetrics( SM_CYSCREEN ),
+      SWP_NOACTIVATE );
+    RECT client;
+    GetClientRect( hDlg, &client );
+    const int w = client.right, h = client.bottom;
+    const UINT dpi = GazeCheckDpi( hDlg );
+    const int inset = GazeCheckScale( DWELL_CHECK_MARK_INSET, dpi );
+    const int mark = GazeCheckScale( DWELL_CHECK_MARK_SIZE, dpi );
+    const int gap = GazeCheckScale( 12, dpi );
+
+    // Close: centred, its top one mark size below the centre mark's ring, so
+    // that it is clear of every mark. Its size comes from the template.
+    HWND close = GetDlgItem( hDlg, IDCANCEL );
+    RECT rc;
+    GetWindowRect( close, &rc );
+    const int bw = rc.right - rc.left, bh = rc.bottom - rc.top;
+    SetWindowPos( close, nullptr, ( w - bw ) / 2, h / 2 + mark / 2 + mark, bw, bh, SWP_NOZORDER | SWP_NOACTIVATE );
+
+    // The instruction, the seconds left and the no-gaze line, one under the
+    // other, centred between the top marks and the centre mark. The no-gaze
+    // line keeps its room while hidden, so that nothing moves when it shows.
+    int textW = w - 2 * ( inset + mark );
+    if( textW > GazeCheckScale( 800, dpi ) ) textW = GazeCheckScale( 800, dpi );
+    if( textW < GazeCheckScale( 200, dpi ) ) textW = w - 2 * gap;
+    const int left = ( w - textW ) / 2;
+    const UINT fmt = DT_CENTER | DT_NOPREFIX | DT_WORDBREAK | DT_CALCRECT | ( ctx.rtl ? DT_RTLREADING : 0 );
+    RECT intro = { 0, 0, textW, 0 }, line = { 0, 0, textW, 0 }, noGaze = { 0, 0, textW, 0 };
+    HDC dc = GetDC( hDlg );
+    HGDIOBJ oldFont = SelectObject( dc, (HFONT) SendMessage( hDlg, WM_GETFONT, 0, 0 ) );
+    DrawTextW( dc, ctx.intro.c_str(), -1, &intro, fmt );
+    DrawTextW( dc, L"0", -1, &line, fmt );
+    DrawTextW( dc, ctx.noGaze.c_str(), -1, &noGaze, fmt );
+    SelectObject( dc, oldFont );
+    ReleaseDC( hDlg, dc );
+
+    const int bandTop = inset + mark / 2 + gap, bandBottom = h / 2 - mark / 2 - gap;
+    const int total = intro.bottom + gap + line.bottom + gap + noGaze.bottom;
+    int top = bandTop + ( bandBottom - bandTop - total ) / 2;
+    if( top < bandTop ) top = bandTop;
+    ctx.introRect = { left, top, left + textW, top + intro.bottom };
+    ctx.secondsRect = { left, ctx.introRect.bottom + gap, left + textW, ctx.introRect.bottom + gap + line.bottom };
+    ctx.noGazeRect = { left, ctx.secondsRect.bottom + gap, left + textW, ctx.secondsRect.bottom + gap + noGaze.bottom };
+    InvalidateRect( hDlg, nullptr, FALSE );
+  }
+
+  // Reads the direct-gaze point and repaints only what changed: the dot's old
+  // and new squares, and the no-gaze line when gaze comes or goes.
+  void UpdateGazeCheckDot( HWND hDlg, GazeCheckContext & ctx )
+  {
+    GazeSample gs;
+    const bool live = GazeProviderChain::Instance().GetHidSample( &gs ) && gs.valid;
+    const UINT dpi = GazeCheckDpi( hDlg );
+    POINT p = { 0, 0 };
+    if( live )
+    {
+      // A point on or past an edge is drawn whole, against that edge, so that
+      // a mapping clamped there shows as a dot held at the edge.
+      p = gs.screenPoint;
+      ScreenToClient( hDlg, &p );
+      RECT client;
+      GetClientRect( hDlg, &client );
+      const int d = GazeCheckScale( DWELL_CHECK_DOT_SIZE, dpi ), r = d / 2;
+      p.x = ClampValue<LONG>( p.x, r, client.right - d + r );
+      p.y = ClampValue<LONG>( p.y, r, client.bottom - d + r );
+    }
+    if( live == ctx.hasDot && ( !live || ( p.x == ctx.dot.x && p.y == ctx.dot.y ) ) )
+      return;
+    if( ctx.hasDot )
+    {
+      RECT was = GazeCheckDotRect( ctx.dot, dpi );
+      InvalidateRect( hDlg, &was, FALSE );
+    }
+    if( live )
+    {
+      RECT now = GazeCheckDotRect( p, dpi );
+      InvalidateRect( hDlg, &now, FALSE );
+    }
+    if( live != ctx.hasDot )
+      InvalidateRect( hDlg, &ctx.noGazeRect, FALSE );
+    ctx.hasDot = live;
+    ctx.dot = live ? p : POINT{ 0, 0 };
+  }
+
+  bool IsOwnedBy( HWND hwnd, HWND owner )
+  {
+    for( HWND o = GetWindow( hwnd, GW_OWNER ); o; o = GetWindow( o, GW_OWNER ) )
+      if( o == owner ) return true;
+    return false;
+  }
+
+  // The check stays above every window of the app that takes input, also
+  // after one puts itself on top again: the bar after its z-order check
+  // (TBR-F03), the input box when the bar moves, a host's own panels. Windows
+  // keeps the check's owners (the dwell window, the bar) below it already;
+  // any other window of this process that overlaps it and has come above it
+  // is put back under it. A click-through window (WS_EX_TRANSPARENT, such as a
+  // host's gaze marker) takes no gaze and no click and is left where it is,
+  // which spares it a fight over the top.
+  void KeepGazeCheckOnTop( HWND hDlg )
+  {
+    RECT mine;
+    GetWindowRect( hDlg, &mine );
+    const DWORD pid = GetCurrentProcessId();
+    std::vector<HWND> above;
+    for( HWND w = GetWindow( hDlg, GW_HWNDPREV ); w; w = GetWindow( w, GW_HWNDPREV ) )
+    {
+      DWORD wpid = 0;
+      RECT rc, overlap;
+      if( !GetWindowThreadProcessId( w, &wpid ) || wpid != pid || !IsWindowVisible( w ) ) continue;
+      if( GetWindowLongPtr( w, GWL_EXSTYLE ) & WS_EX_TRANSPARENT ) continue;
+      if( IsOwnedBy( w, hDlg ) ) continue; // the check's own popups
+      if( GetWindowRect( w, &rc ) && IntersectRect( &overlap, &rc, &mine ) )
+        above.push_back( w );
+    }
+    // Asynchronous for a window of another thread, so that a busy thread
+    // cannot hold up this one.
+    for( HWND w : above )
+      SetWindowPos( w, hDlg, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS );
+  }
+
+  void PaintGazeCheck( HWND hDlg, HDC dc, const GazeCheckContext & ctx )
+  {
+    RECT client;
+    GetClientRect( hDlg, &client );
+    FillRect( dc, &client, GetSysColorBrush( COLOR_WINDOW ) );
+    const UINT dpi = GazeCheckDpi( hDlg );
+    const COLORREF ink = GetSysColor( COLOR_WINDOWTEXT );
+
+    // The marks: a ring with a point at its centre, in the text colour.
+    POINT marks[5];
+    GazeCheckMarks( client, dpi, marks );
+    const int ring = GazeCheckScale( DWELL_CHECK_MARK_SIZE, dpi ) / 2;
+    const int pin = GazeCheckScale( 3, dpi );
+    HPEN ringPen = CreatePen( PS_SOLID, GazeCheckScale( 2, dpi ), ink );
+    HGDIOBJ oldPen = SelectObject( dc, ringPen );
+    HGDIOBJ oldBrush = SelectObject( dc, GetStockObject( HOLLOW_BRUSH ) );
+    for( const POINT & m : marks )
+      Ellipse( dc, m.x - ring, m.y - ring, m.x + ring + 1, m.y + ring + 1 );
+    SelectObject( dc, GetStockObject( NULL_PEN ) );
+    SelectObject( dc, GetSysColorBrush( COLOR_WINDOWTEXT ) );
+    for( const POINT & m : marks )
+      Ellipse( dc, m.x - pin, m.y - pin, m.x + pin + 1, m.y + pin + 1 );
+
+    // The texts, in the dialog's font (the dwell window's); they read right to
+    // left in a right-to-left language, while the window is not mirrored.
+    HGDIOBJ oldFont = SelectObject( dc, (HFONT) SendMessage( hDlg, WM_GETFONT, 0, 0 ) );
+    SetBkMode( dc, TRANSPARENT );
+    SetTextColor( dc, ink );
+    const UINT fmt = DT_CENTER | DT_NOPREFIX | DT_WORDBREAK | ( ctx.rtl ? DT_RTLREADING : 0 );
+    RECT r = ctx.introRect;
+    DrawTextW( dc, ctx.intro.c_str(), -1, &r, fmt );
+    const std::wstring seconds = ctx.secondsLabel + L" " + std::to_wstring( ctx.secondsLeft );
+    r = ctx.secondsRect;
+    DrawTextW( dc, seconds.c_str(), -1, &r, fmt );
+    if( !ctx.hasDot )
+    {
+      r = ctx.noGazeRect;
+      DrawTextW( dc, ctx.noGaze.c_str(), -1, &r, fmt );
+    }
+    SelectObject( dc, oldFont );
+
+    // The dot last, over the marks and the texts: the progress colour, with a
+    // thin edge in the text colour so that a pale colour still shows.
+    if( ctx.hasDot )
+    {
+      HBRUSH fill = CreateSolidBrush( SSDwellConfig::Instance().GetProgressColor() );
+      HPEN edge = CreatePen( PS_INSIDEFRAME, GazeCheckScale( 2, dpi ), ink );
+      SelectObject( dc, fill );
+      SelectObject( dc, edge );
+      const RECT d = GazeCheckDotRect( ctx.dot, dpi );
+      Ellipse( dc, d.left, d.top, d.right, d.bottom );
+      SelectObject( dc, GetStockObject( NULL_PEN ) );
+      SelectObject( dc, GetStockObject( HOLLOW_BRUSH ) );
+      DeleteObject( fill );
+      DeleteObject( edge );
+    }
+    SelectObject( dc, oldBrush );
+    SelectObject( dc, oldPen );
+    DeleteObject( ringPen );
+  }
+
+  // Drawn off screen and copied in one go, so that the dot never flickers.
+  void OnGazeCheckPaint( HWND hDlg, const GazeCheckContext & ctx )
+  {
+    PAINTSTRUCT ps;
+    HDC hdc = BeginPaint( hDlg, &ps );
+    const RECT & u = ps.rcPaint;
+    const int w = u.right - u.left, h = u.bottom - u.top;
+    HDC mem = ( w > 0 && h > 0 ) ? CreateCompatibleDC( hdc ) : nullptr;
+    HBITMAP bmp = mem ? CreateCompatibleBitmap( hdc, w, h ) : nullptr;
+    if( bmp )
+    {
+      HGDIOBJ oldBmp = SelectObject( mem, bmp );
+      SetViewportOrgEx( mem, -u.left, -u.top, nullptr );
+      PaintGazeCheck( hDlg, mem, ctx );
+      SetViewportOrgEx( mem, 0, 0, nullptr );
+      BitBlt( hdc, u.left, u.top, w, h, mem, 0, 0, SRCCOPY );
+      SelectObject( mem, oldBmp );
+      DeleteObject( bmp );
+    }
+    else if( w > 0 && h > 0 )
+      PaintGazeCheck( hDlg, hdc, ctx );
+    if( mem ) DeleteDC( mem );
+    EndPaint( hDlg, &ps );
+  }
+
+  void CloseGazeCheck( HWND hDlg )
+  {
+    KillTimer( hDlg, DWELL_CHECK_TIMER_ID );
+    EndDialog( hDlg, IDCANCEL );
+  }
+
+  INT_PTR CALLBACK GazeCheckProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam )
+  {
+    GazeCheckContext * ctx = nullptr;
+    if( message == WM_INITDIALOG )
+    {
+      ctx = reinterpret_cast<GazeCheckContext *>( lParam );
+      if( !ctx ) return FALSE;
+      SetWindowLongPtr( hDlg, GWLP_USERDATA, (LONG_PTR) ctx );
+    }
+    else
+    {
+      ctx = reinterpret_cast<GazeCheckContext *>( GetWindowLongPtr( hDlg, GWLP_USERDATA ) );
+    }
+    if( !ctx ) return FALSE;
+
+    switch( message )
+    {
+      case WM_INITDIALOG:
+      {
+        SetWindowText( hDlg, ctx->intro.c_str() ); // its name for screen readers
+        SetDlgItemText( hDlg, IDCANCEL, ctx->host->Text( DWELL_CHECK_CLOSE_ID ).c_str() );
+        // Close is dwell-able and arms as the dwell window's buttons do: not
+        // for SSBUTTON_DIALOG_DWELL_ARM_MS, and not under a resting cursor
+        // (BTN-F75).
+        SSButton::ConvertDialogPushButtons( hDlg );
+        updateRtlExStyle( GetDlgItem( hDlg, IDCANCEL ), ctx->rtl );
+        ctx->openedTick = GetTickCount();
+        ctx->secondsLeft = DWELL_CHECK_TIMEOUT_MS / 1000;
+        LayoutGazeCheck( hDlg, *ctx );
+        UpdateGazeCheckDot( hDlg, *ctx );
+        SetTimer( hDlg, DWELL_CHECK_TIMER_ID, DWELL_CHECK_REDRAW_MS, nullptr );
+        SetFocus( GetDlgItem( hDlg, IDCANCEL ) ); // Esc and Enter reach the check
+        return FALSE; // the focus is set
+      }
+
+      case WM_TIMER:
+      {
+        if( wParam != DWELL_CHECK_TIMER_ID ) break;
+        const DWORD elapsed = GetTickCount() - ctx->openedTick;
+        if( elapsed >= DWELL_CHECK_TIMEOUT_MS )
+        {
+          // It closes by itself, so that a wrong mapping cannot hold anyone in it.
+          CloseGazeCheck( hDlg );
+          return TRUE;
+        }
+        const int secondsLeft = (int) ( ( DWELL_CHECK_TIMEOUT_MS - elapsed + 999 ) / 1000 );
+        if( secondsLeft != ctx->secondsLeft )
+        {
+          ctx->secondsLeft = secondsLeft;
+          InvalidateRect( hDlg, &ctx->secondsRect, FALSE );
+        }
+        UpdateGazeCheckDot( hDlg, *ctx );
+        KeepGazeCheckOnTop( hDlg );
+        return TRUE;
+      }
+
+      case WM_ERASEBKGND:
+        SetWindowLongPtr( hDlg, DWLP_MSGRESULT, 1 ); // WM_PAINT covers everything
+        return TRUE;
+
+      case WM_PAINT:
+        OnGazeCheckPaint( hDlg, *ctx );
+        return TRUE;
+
+      case WM_DPICHANGED:
+      case WM_DISPLAYCHANGE:
+        PostMessage( hDlg, WM_DWELL_CHECK_RELAYOUT, 0, 0 );
+        break; // Windows does its part first
+
+      case WM_DWELL_CHECK_RELAYOUT:
+        LayoutGazeCheck( hDlg, *ctx );
+        return TRUE;
+
+      case WM_COMMAND:
+        if( LOWORD( wParam ) == IDCANCEL ) // Close, clicked or dwelled on; Esc; Enter
+        {
+          CloseGazeCheck( hDlg );
+          return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+  }
+
+  // Opens the gaze check, modal over the dwell window. It changes no setting:
+  // the mode the dwell window forces (REQ-F64) stays in force, and the app's
+  // gaze router keeps routing gaze, now to Close.
+  void OpenGazeCheck( HWND owner, HINSTANCE hInstance, SSDwellWindowHost & host )
+  {
+    GazeCheckContext check;
+    check.host = &host;
+    check.rtl = host.IsRtl();
+    check.intro = host.Text( DWELL_CHECK_INTRO_ID );
+    check.noGaze = host.Text( DWELL_CHECK_NO_GAZE_ID );
+    check.secondsLabel = host.Text( DWELL_CHECK_SECONDS_LEFT_ID );
+    DialogBoxParam( hInstance, MAKEINTRESOURCE( IDD_DWELL_CHECK_DIALOG ), owner, GazeCheckProc, (LPARAM) &check );
+  } // the one drawn point goes with `check` (REQ-N08)
 
   INT_PTR CALLBACK DwellDialogProc( HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam )
   {
@@ -498,6 +903,13 @@ namespace
               EnableWindow( GetDlgItem( hDlg, IDC_DWELL_DUMP_BUTTON ), FALSE );
               SetStatus( hDlg, *ctx->host, DWELL_STATUS_DUMP_RUNNING_ID );
             }
+            return TRUE;
+          }
+
+          case IDC_DWELL_CHECK_BUTTON:
+          {
+            // REQ-F113: where direct gaze lands, live, with nothing kept.
+            OpenGazeCheck( hDlg, ctx->hInstance, *ctx->host );
             return TRUE;
           }
 

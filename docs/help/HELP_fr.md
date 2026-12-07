@@ -174,6 +174,7 @@ Ouvrez les paramètres Regard / Clic par fixation (`F3`, le menu de la zone de n
   - **Détecter comment vous utilisez le traceur** : deux boutons qui aident l'application à détecter si vous déplacez le curseur de la souris avec un oculomètre ou si vous cliquez simplement sur les boutons.
   - **Détecté** : affiche le type de périphérique détecté et d'autres informations sur les logiciels associés.
   - `Enregistrer le rapport de diagnostic...` (sous Détecté) : écrit un rapport sur votre oculomètre et son logiciel dans `hid_dump.txt` et ouvre son dossier, pour que vous puissiez l'envoyer à l'assistance.
+  - `Vérifier la position du regard...` (en dessous) : couvre l'écran d'un repère près de chaque coin et d'un autre au centre, et affiche un point là où votre oculomètre place votre regard (Irisbond Hiru en mode HID, ou un oculomètre Tobii). Regardez chaque repère tour à tour : le point doit tomber à l'intérieur. S'il tombe ailleurs, recalibrez votre oculomètre ; si cela ne suffit pas, décrivez à l'assistance ce que vous voyez. `Fermer` (aussi en le regardant) ou `Esc` le ferme, et il se ferme tout seul au bout de 60 secondes. Rien n'est enregistré.
   - Un bouton `Réinitialiser` (en bas à gauche) rétablit tous les réglages de fixation à leurs valeurs par défaut.
   - Un bouton `OK` enregistre les modifications ; `Annuler` les abandonne.
 

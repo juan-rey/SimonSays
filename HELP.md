@@ -174,6 +174,7 @@ Open the Gaze / Dwell-click settings (`F3`, the tray menu, or the `Gaze / Dwell-
   - **Detect how you use the tracker**: two buttons to help the app detect whether you are moving the mouse cursor with an eye tracker or simply clicking on buttons.
   - **Detected**: shows the detected device type and further information about related software.
   - `Save diagnostic report...` (below Detected): writes a report about your eye tracker and its software to `hid_dump.txt` and opens its folder, so you can send it to support.
+  - `Check gaze position...` (below it): covers the screen with a mark near each corner and one in the centre, and shows a dot where your eye tracker places your gaze (Irisbond Hiru in HID mode, or a Tobii tracker). Look at each mark in turn: the dot should land inside it. If it lands elsewhere, calibrate your tracker again; if that does not help, tell support what you see. `Close` (also by looking at it) or `Esc` closes it, and it closes by itself after 60 seconds. Nothing is saved.
   - A `Reset` button (bottom left) restores all dwell settings to their defaults.
   - An `OK` button saves changes; `Cancel` discards.
 

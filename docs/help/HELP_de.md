@@ -174,6 +174,7 @@ Wo der Verweilklick funktioniert:
   - **Erkennen, wie Sie den Tracker verwenden**: zwei Schaltflächen, mit denen die Anwendung erkennt, ob Sie den Mauszeiger mit einem Eyetracker bewegen oder einfach auf Schaltflächen klicken.
   - **Erkannt**: zeigt den erkannten Gerätetyp und weitere Informationen zur zugehörigen Software.
   - `Diagnosebericht speichern...` (unter Erkannt): schreibt einen Bericht über Ihren Eyetracker und seine Software in `hid_dump.txt` und öffnet den Ordner, damit Sie ihn an den Support senden können.
+  - `Blickposition prüfen...` (darunter): deckt den Bildschirm mit einer Markierung nahe jeder Ecke und einer in der Mitte ab und zeigt einen Punkt dort, wo Ihr Eyetracker Ihren Blick verortet (Irisbond Hiru im HID-Modus oder ein Tobii-Eyetracker). Schauen Sie nacheinander auf jede Markierung: Der Punkt sollte darin landen. Landet er woanders, kalibrieren Sie Ihren Eyetracker neu; hilft das nicht, beschreiben Sie dem Support, was Sie sehen. `Schließen` (auch per Blick) oder `Esc` schließt ihn, und nach 60 Sekunden schließt er sich von selbst. Es wird nichts gespeichert.
   - Eine Schaltfläche `Zurücksetzen` (unten links) setzt alle Verweileinstellungen auf ihre Standardwerte zurück.
   - Eine Schaltfläche `OK` speichert die Änderungen; `Abbrechen` verwirft sie.
 

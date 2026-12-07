@@ -27,6 +27,7 @@
 #define IDD_DWELL_DIALOG                            107
 #define IDD_TEXT_PREVIEW_DIALOG                     108
 #define IDD_MESSAGE_DIALOG                          109
+#define IDD_DWELL_CHECK_DIALOG                      110
 
 // Main-menu / accelerator commands ---------------------------------------
 #define ID_FILE_EXIT                                1001
@@ -131,15 +132,16 @@
 #define IDC_DWELL_LOCKON_LABEL                      6031
 #define IDC_DWELL_LOCKON_SLIDER                     6032
 #define IDC_DWELL_LOCKON_EDIT                       6033
+#define IDC_DWELL_CHECK_BUTTON                      6034
 
 // Next default values for new objects (the VS resource editor reads and
 // bumps these when you add a new dialog / control / command in the IDE).
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NO_MFC                                 1
-#define _APS_NEXT_RESOURCE_VALUE                    110
+#define _APS_NEXT_RESOURCE_VALUE                    111
 #define _APS_NEXT_COMMAND_VALUE                     1013
-#define _APS_NEXT_CONTROL_VALUE                     6030
+#define _APS_NEXT_CONTROL_VALUE                     6035
 #define _APS_NEXT_SYMED_VALUE                       110
 #endif
 #endif

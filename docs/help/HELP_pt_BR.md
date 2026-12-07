@@ -174,6 +174,7 @@ Abra as configurações de Olhar / Clique por fixação (`F3`, o menu da área d
   - **Detectar como você usa o rastreador**: dois botões que ajudam o aplicativo a detectar se você move o cursor do mouse com um rastreador ocular ou se simplesmente clica nos botões.
   - **Detectado**: mostra o tipo de dispositivo detectado e mais informações sobre o software relacionado.
   - `Salvar relatório de diagnóstico...` (abaixo de Detectado): grava um relatório sobre o seu rastreador ocular e o software dele em `hid_dump.txt` e abre a pasta, para você enviar ao suporte.
+  - `Verificar a posição do olhar...` (abaixo): cobre a tela com uma marca perto de cada canto e outra no centro, e mostra um ponto onde o seu rastreador ocular coloca o seu olhar (Irisbond Hiru no modo HID, ou um rastreador Tobii). Olhe para cada marca, uma de cada vez: o ponto deve cair dentro dela. Se cair em outro lugar, calibre o seu rastreador ocular de novo; se não resolver, conte ao suporte o que você vê. `Fechar` (também olhando para ele) ou `Esc` fecha a verificação, e ela se fecha sozinha após 60 segundos. Nada é salvo.
   - Um botão `Redefinir` (embaixo à esquerda) restaura todas as configurações de fixação para os valores padrão.
   - Um botão `OK` salva as alterações; `Cancelar` descarta.
 

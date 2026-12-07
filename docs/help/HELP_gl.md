@@ -174,6 +174,7 @@ Abre a configuración de Mirada / Clic por fixación (`F3`, o menú da bandexa o
   - **Detectar como usas o seguidor**: dous botóns que axudan á aplicación a detectar se moves o cursor do rato cun seguidor ocular ou se simplemente fas clic nos botóns.
   - **Detectado**: mostra o tipo de dispositivo detectado e máis información sobre o software relacionado.
   - `Gardar informe de diagnóstico...` (debaixo de Detectado): escribe un informe sobre o teu seguidor ocular e o seu software en `hid_dump.txt` e abre o seu cartafol, para que poidas envialo ao soporte.
+  - `Comprobar a posición da mirada...` (debaixo): cobre a pantalla cunha marca preto de cada esquina e outra no centro, e mostra un punto onde o teu seguidor ocular sitúa a túa mirada (Irisbond Hiru en modo HID, ou un seguidor Tobii). Mira cada marca por quendas: o punto debería caer dentro dela. Se cae noutro sitio, volve calibrar o teu seguidor ocular; se non abonda, cóntalle ao soporte o que ves. `Pechar` (tamén mirándoo) ou `Esc` péchao, e péchase só aos 60 segundos. Non se garda nada.
   - Un botón `Restablecer` (abaixo á esquerda) devolve todos os axustes de fixación aos seus valores predeterminados.
   - Un botón `Aceptar` garda os cambios; `Cancelar` descártaos.
 
