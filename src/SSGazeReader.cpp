@@ -10,16 +10,18 @@
 */
 #include "SSGazeReader.h"
 #include "utils.h"        // GetDebugFolder, GetProductVersionString, GetISODateString
+#ifndef SSGAZE_NO_DIAGNOSTIC_DUMP
 #include "SSGazeDetect.h" // DetectEyeTracking() for the diagnostic dump
 #include "SSStreamEngine.h" // REQ-F101 status section (DLL scan only)
 #include "SSTobiiGaze.h"    // REQ-F101 route / helper status
+#include <tlhelp32.h>
+#include <set>
+#include <fstream>
+#endif
 #include <setupapi.h>
 #include <hidsdi.h>
 #include <hidpi.h>
-#include <tlhelp32.h>
 #include <vector>
-#include <set>
-#include <fstream>
 #include <cstdio>
 #include <cwctype>
 #pragma comment(lib, "hid.lib")
@@ -35,6 +37,14 @@
 // window's "Save diagnostic report" button (REQ-F102), or at startup when the
 // SIMONSAYS_HID_DUMP env var is set (REQ-F80).
 #define SSGAZE_ENABLE_HID_DUMP 0
+
+// A host project may define SSGAZE_NO_DIAGNOSTIC_DUMP to build the REQ-F80
+// report out altogether (REQ-F112): none of its code is compiled, the
+// SIMONSAYS_HID_DUMP env var does nothing, and StartDiagnosticDump() returns
+// false. SimonSays leaves it undefined.
+#if defined( SSGAZE_NO_DIAGNOSTIC_DUMP ) && SSGAZE_ENABLE_HID_DUMP
+#error SSGAZE_NO_DIAGNOSTIC_DUMP and SSGAZE_ENABLE_HID_DUMP 1 exclude each other.
+#endif
 
 #define HID_USAGE_PAGE_EYE_HEAD_TRACKER 0x0012
 #define HID_USAGE_EYE_TRACKER           0x0001
@@ -190,6 +200,7 @@ namespace
     return (LONG) ( t * screenPx );
   }
 
+#ifndef SSGAZE_NO_DIAGNOSTIC_DUMP
   // --- Diagnostic-dump helpers ---------------------------------------------
 
   // UTF-8 narrowing so wide device/OS strings can go into the narrow text file.
@@ -639,9 +650,10 @@ namespace
 
   // Diagnostic: dumps the environment (OS/display/DPI, detected trackers and
   // software, Eye Control blobs, all HID collections, running processes) plus
-  // the eye-tracker's HID capabilities, value caps, a burst of decoded input
-  // reports, and the observed gaze range, to
-  // %LocalAppData%\SimonSays\debug\hid_dump.txt. Runs on demand from the
+  // the eye-tracker's HID capabilities and value caps, the display geometry
+  // and the mapping assumption, to
+  // %LocalAppData%\SimonSays\debug\hid_dump.txt. It reads no input report, so
+  // it holds no gaze, from any device (REQ-F80, REQ-N08). Runs on demand from the
   // dwell window's "Save diagnostic report" button (REQ-F102, on a background
   // thread), or once at reader-thread start when the SIMONSAYS_HID_DUMP env var
   // is set (or SSGAZE_ENABLE_HID_DUMP is 1). Lets a tester capture everything
@@ -669,11 +681,11 @@ namespace
     DeviceCtx d;
     if( !OpenDevice( d ) )
     {
-      f << "No HID eye-tracker (usage page 0x12 / usage 0x01) could be opened for capture.\n";
+      f << "No HID eye-tracker (usage page 0x12 / usage 0x01) could be opened.\n";
       return f.good();
     }
 
-    f << "--- Capture device ---\n";
+    f << "--- Eye-tracker HID capabilities ---\n";
 
     HIDP_CAPS caps = {};
     HidP_GetCaps( d.pp, &caps );
@@ -713,95 +725,14 @@ namespace
       << "Mapping assumes X=usage 0x" << std::hex << kGazeUsageX
       << " Y=usage 0x" << kGazeUsageY << std::dec << ", origin top-left.\n\n";
 
-    // Page-0x12 input value usages, decoded per report below.
-    std::vector<USAGE> pageUsages;
-    if( caps.NumberInputValueCaps )
-    {
-      std::vector<HIDP_VALUE_CAPS> vc( caps.NumberInputValueCaps );
-      USHORT n = caps.NumberInputValueCaps;
-      if( HidP_GetValueCaps( HidP_Input, vc.data(), &n, d.pp ) == HIDP_STATUS_SUCCESS )
-        for( USHORT i = 0; i < n; ++i )
-          if( vc[i].UsagePage == HID_USAGE_PAGE_EYE_HEAD_TRACKER && !vc[i].IsRange )
-            pageUsages.push_back( vc[i].NotRange.Usage );
-    }
-
-    f << "\n--- Gaze report capture (look slowly around the four screen corners) ---\n";
-    std::vector<BYTE> report( caps.InputReportByteLength ? caps.InputReportByteLength : 64 );
-    OVERLAPPED ov = {};
-    ov.hEvent = CreateEvent( nullptr, FALSE, FALSE, nullptr );
-    int  captured = 0, timeouts = 0, validGaze = 0;
-    LONG rxMin = 0, rxMax = 0, ryMin = 0, ryMax = 0;     // raw micrometers, valid samples
-    LONG pxMinX = 0, pxMaxX = 0, pxMinY = 0, pxMaxY = 0; // mapped pixels, valid samples
-    for( int i = 0; i < 240 && captured < 120 && timeouts < 10; ++i )
-    {
-      ResetEvent( ov.hEvent );
-      DWORD bytesRead = 0;
-      BOOL ok = ReadFile( d.h, report.data(), (DWORD) report.size(), &bytesRead, &ov );
-      if( !ok && GetLastError() == ERROR_IO_PENDING )
-      {
-        if( WaitForSingleObject( ov.hEvent, 400 ) != WAIT_OBJECT_0 ) { CancelIo( d.h ); ++timeouts; continue; }
-        ok = GetOverlappedResult( d.h, &ov, &bytesRead, FALSE );
-      }
-      if( !ok ) { ++timeouts; continue; }
-
-      ++captured;
-      f << "#" << captured << " (" << bytesRead << "B):";
-      for( DWORD b = 0; b < bytesRead && b < 64; ++b )
-      {
-        char hex[8];
-        sprintf_s( hex, " %02X", report[b] );
-        f << hex;
-      }
-      for( USAGE u : pageUsages )
-      {
-        LONG sv = 0; ULONG uv = 0;
-        if( HidP_GetScaledUsageValue( HidP_Input, HID_USAGE_PAGE_EYE_HEAD_TRACKER, 0, u, &sv, d.pp, (PCHAR) report.data(), (ULONG) report.size() ) == HIDP_STATUS_SUCCESS )
-          f << "  0x" << std::hex << u << std::dec << "=" << sv;
-        else if( HidP_GetUsageValue( HidP_Input, HID_USAGE_PAGE_EYE_HEAD_TRACKER, 0, u, &uv, d.pp, (PCHAR) report.data(), (ULONG) report.size() ) == HIDP_STATUS_SUCCESS )
-          f << "  0x" << std::hex << u << std::dec << "=" << uv << "(u)";
-      }
-
-      // Mapped screen pixel under the current assumption + running gaze range.
-      LONG gx = 0, gy = 0;
-      if( HidP_GetScaledUsageValue( HidP_Input, HID_USAGE_PAGE_EYE_HEAD_TRACKER, 0, kGazeUsageX, &gx, d.pp, (PCHAR) report.data(), (ULONG) report.size() ) == HIDP_STATUS_SUCCESS &&
-        HidP_GetScaledUsageValue( HidP_Input, HID_USAGE_PAGE_EYE_HEAD_TRACKER, 0, kGazeUsageY, &gy, d.pp, (PCHAR) report.data(), (ULONG) report.size() ) == HIDP_STATUS_SUCCESS )
-      {
-        LONG mx = MapGazeUmToPx( gx, d.scrWum, d.scrWpx );
-        LONG my = MapGazeUmToPx( gy, d.scrHum, d.scrHpx );
-        f << "  -> px(" << mx << "," << my << ")";
-        if( gx != 0 || gy != 0 ) // skip the (0,0) "no gaze" sentinel
-        {
-          if( validGaze == 0 ) { rxMin = rxMax = gx; ryMin = ryMax = gy; pxMinX = pxMaxX = mx; pxMinY = pxMaxY = my; }
-          else
-          {
-            if( gx < rxMin ) rxMin = gx;  if( gx > rxMax ) rxMax = gx;
-            if( gy < ryMin ) ryMin = gy;  if( gy > ryMax ) ryMax = gy;
-            if( mx < pxMinX ) pxMinX = mx; if( mx > pxMaxX ) pxMaxX = mx;
-            if( my < pxMinY ) pxMinY = my; if( my > pxMaxY ) pxMaxY = my;
-          }
-          ++validGaze;
-        }
-      }
-      f << "\n";
-    }
-    if( ov.hEvent ) CloseHandle( ov.hEvent );
-
-    f << "\n--- Capture summary ---\n";
-    f << "Reports captured: " << captured << " (valid gaze, non-zero: " << validGaze << ")\n";
-    if( validGaze > 0 )
-    {
-      f << "Raw gaze range (micrometers): X[" << rxMin << ".." << rxMax << "] Y[" << ryMin << ".." << ryMax << "]\n";
-      f << "Mapped pixel range: X[" << pxMinX << ".." << pxMaxX << "] Y[" << pxMinY << ".." << pxMaxY << "]\n";
-      f << "(A full corner sweep should give X about 0.." << d.scrWpx << " and Y about 0.." << d.scrHpx << ".)\n";
-    }
-    else if( captured > 0 )
-      f << "Reports arrived but all gaze values were zero — tracking lost, eyes off-screen, or HID gaze not actually streaming.\n";
-    else
-      f << "No input reports received — HID gaze streaming is likely OFF (enable HID mode in the tracker tool).\n";
+    // No input report is read here: input reports carry gaze, and the report
+    // keeps none (REQ-F80, REQ-N08).
+    f << "Input reports are not read: this report holds no gaze data.\n";
 
     CloseDevice( d );
     return f.good();
   }
+#endif // SSGAZE_NO_DIAGNOSTIC_DUMP
 }
 
 std::wstring SSGazeReader::DiagnosticDumpPath()
@@ -812,6 +743,12 @@ std::wstring SSGazeReader::DiagnosticDumpPath()
 
 bool SSGazeReader::StartDiagnosticDump( HWND notify, UINT msg )
 {
+#ifdef SSGAZE_NO_DIAGNOSTIC_DUMP
+  // Built out by the host (REQ-F112): nothing is written, nothing is posted.
+  UNREFERENCED_PARAMETER( notify );
+  UNREFERENCED_PARAMETER( msg );
+  return false;
+#else
   if( m_dumpBusy.exchange( true ) ) return false; // one at a time
   if( m_dumpThread.joinable() ) m_dumpThread.join(); // previous dump already finished
   m_dumpThread = std::thread( [this, notify, msg]()
@@ -822,6 +759,7 @@ bool SSGazeReader::StartDiagnosticDump( HWND notify, UINT msg )
       if( notify && IsWindow( notify ) ) PostMessage( notify, msg, ok ? 1 : 0, 0 );
     } );
   return true;
+#endif
 }
 
 SSGazeReader & SSGazeReader::Instance()
@@ -847,8 +785,8 @@ bool SSGazeReader::Start()
 
 void SSGazeReader::Stop()
 {
-  // A diagnostic dump in progress is short and bounded (its HID capture stops
-  // after 10 read timeouts); wait for it so shutdown stays clean (REQ-F73).
+  // A diagnostic dump in progress is short (it reads no input reports); wait
+  // for it so shutdown stays clean (REQ-F73).
   if( m_dumpThread.joinable() ) m_dumpThread.join();
 
   if( !m_running.exchange( false ) )
@@ -904,6 +842,7 @@ bool SSGazeReader::GetLatest( GazeSample * out ) const
 
 void SSGazeReader::ReadLoop()
 {
+#ifndef SSGAZE_NO_DIAGNOSTIC_DUMP
   // One-shot diagnostic dump before normal reading: unconditional while
   // SSGAZE_ENABLE_HID_DUMP is 1, otherwise opt-in via the env var.
 #if SSGAZE_ENABLE_HID_DUMP
@@ -916,6 +855,7 @@ void SSGazeReader::ReadLoop()
     DumpHidDiagnostics();
     m_dumpBusy.store( false );
   }
+#endif
 
   DeviceCtx dev;
   std::vector<BYTE> report;

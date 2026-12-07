@@ -52,8 +52,9 @@ public:
 
   // REQ-F102: writes the REQ-F80 diagnostic report on a background thread and
   // posts `msg` (wParam 1 = saved, 0 = failed) to `notify` when done. Returns
-  // false, doing nothing, while a previous dump is still running. Stop() joins
-  // the dump thread.
+  // false, doing nothing, while a previous dump is still running, and always
+  // when the host built the report out (SSGAZE_NO_DIAGNOSTIC_DUMP, REQ-F112).
+  // Stop() joins the dump thread.
   bool StartDiagnosticDump( HWND notify, UINT msg );
   bool IsDiagnosticDumpRunning() const { return m_dumpBusy.load(); }
   static std::wstring DiagnosticDumpPath(); // %LocalAppData%\SimonSays\debug\hid_dump.txt

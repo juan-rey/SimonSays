@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | DWELL-SPEC |
-| **Status** | Active — Phases A–D + Stream Engine provider implemented; HID gaze verified on Irisbond Hiru; Tobii direct gaze verified on 4C + PCEye5; REQ-F80 dump location moved under a debug\ subfolder 2026-07-29; Stream Engine licensing basis recorded and pinned by REQ-N08; **the Auto detector's timer was dead until 2026-09-21 (see REQ-F24) — every Auto decision path is implemented but has never executed in the field**; 2026-10-18: a switched-off Tobii tracker resolves Auto to Off (REQ-F29/F94, AC-20 Pass); 2026-10-19: "move away to re-arm" after dwell activations (REQ-F95, AC-21 Pass); 2026-10-22: 64-bit gaze helper for the Eye Tracker 5's 64-bit-only engine (REQ-F96–F101, §6.11) — gaze dwell, tracking off/on and vendor coexistence verified on the ET5 (AC-23–AC-26 Pass), 4C regression pending (AC-27); licensing basis re-checked against Tobii EULA v3.0 (§18); diagnostic report no longer written at startup — on demand from the dwell window's button (REQ-F80 amended, REQ-F102); 2026-10-23: Tobii background services alone no longer turn on cursor dwell in Auto (REQ-F28/F31 amended, AC-35–AC-37 Pass); 2026-10-24: gaze hover highlight (REQ-F103, AC-39/40 Pass); lock-on delay before the progress starts (REQ-F104, partly verified); 2026-10-25: "HID eye tracker" option available for Tobii trackers and gaze-only (REQ-F63 amended, §8.3); release builds always include the helper and the installer verifies it (REQ-N10/N11, AC-47–AC-49); 2026-11-04: Auto presence-only → cursor dwell verified with the Irisbond Hiru in mouse mode (AC-13 Pass), so every Auto outcome has now run in the field; **per-button dwell behaviours for other hosts added 2026-11-16 (REQ-F106 to REQ-F108): repeat while held, second stage, own dwell time; no SimonSays button uses them**; **2026-11-17: the dwell window can be hosted by another application (REQ-F109): host-neutral entry point, dialog helpers in `SSDialogUtils`, template in `SSDwellDialog.rc`; SimonSays unchanged (AC-55 Pass, 2026-11-18)**; **2026-11-18: the 64-bit helper is named `SSGazeHelper64.exe` (was `SimonSaysGaze64.exe`), REQ-F97; version 0.7.1**; **2026-11-22: the mode choices can be chosen by dwell, except Off (REQ-F110)**; **2026-11-24: a dwell goes on anywhere on the button and survives a short time off it (*LeaveGrace*, 150 ms, registry only); a fire ends every other dwell; the tolerance radius is only the move-away distance (REQ-F12, REQ-F15, REQ-F111, from SimonSays Gaze's SPK-12)**; **2026-11-25: within the tolerance radius around a button a dwell goes on as if on it, unless the point is on another button; time away from the button pauses the dwell instead of running on (REQ-F12, REQ-F15); default tolerance radius 25 px (was 35)**; **2026-11-27: the margin has its own value, `Dwell Margin Px` (default 10 px after gaze trials, registry only), and the tolerance radius is again only the move-away distance, default 35 px (REQ-F15, REQ-F67; AC-63–AC-65 Pass in cursor dwell, scripted; AC-63 and AC-64 by gaze Pass at 10 px)** |
-| **Version** | 1.26 (2026-11-27) |
+| **Status** | Active — Phases A–D + Stream Engine provider implemented; HID gaze verified on Irisbond Hiru; Tobii direct gaze verified on 4C + PCEye5; REQ-F80 dump location moved under a debug\ subfolder 2026-07-29; Stream Engine licensing basis recorded and pinned by REQ-N08; **the Auto detector's timer was dead until 2026-09-21 (see REQ-F24) — every Auto decision path is implemented but has never executed in the field**; 2026-10-18: a switched-off Tobii tracker resolves Auto to Off (REQ-F29/F94, AC-20 Pass); 2026-10-19: "move away to re-arm" after dwell activations (REQ-F95, AC-21 Pass); 2026-10-22: 64-bit gaze helper for the Eye Tracker 5's 64-bit-only engine (REQ-F96–F101, §6.11) — gaze dwell, tracking off/on and vendor coexistence verified on the ET5 (AC-23–AC-26 Pass), 4C regression pending (AC-27); licensing basis re-checked against Tobii EULA v3.0 (§18); diagnostic report no longer written at startup — on demand from the dwell window's button (REQ-F80 amended, REQ-F102); 2026-10-23: Tobii background services alone no longer turn on cursor dwell in Auto (REQ-F28/F31 amended, AC-35–AC-37 Pass); 2026-10-24: gaze hover highlight (REQ-F103, AC-39/40 Pass); lock-on delay before the progress starts (REQ-F104, partly verified); 2026-10-25: "HID eye tracker" option available for Tobii trackers and gaze-only (REQ-F63 amended, §8.3); release builds always include the helper and the installer verifies it (REQ-N10/N11, AC-47–AC-49); 2026-11-04: Auto presence-only → cursor dwell verified with the Irisbond Hiru in mouse mode (AC-13 Pass), so every Auto outcome has now run in the field; **per-button dwell behaviours for other hosts added 2026-11-16 (REQ-F106 to REQ-F108): repeat while held, second stage, own dwell time; no SimonSays button uses them**; **2026-11-17: the dwell window can be hosted by another application (REQ-F109): host-neutral entry point, dialog helpers in `SSDialogUtils`, template in `SSDwellDialog.rc`; SimonSays unchanged (AC-55 Pass, 2026-11-18)**; **2026-11-18: the 64-bit helper is named `SSGazeHelper64.exe` (was `SimonSaysGaze64.exe`), REQ-F97; version 0.7.1**; **2026-11-22: the mode choices can be chosen by dwell, except Off (REQ-F110)**; **2026-11-24: a dwell goes on anywhere on the button and survives a short time off it (*LeaveGrace*, 150 ms, registry only); a fire ends every other dwell; the tolerance radius is only the move-away distance (REQ-F12, REQ-F15, REQ-F111, from SimonSays Gaze's SPK-12)**; **2026-11-25: within the tolerance radius around a button a dwell goes on as if on it, unless the point is on another button; time away from the button pauses the dwell instead of running on (REQ-F12, REQ-F15); default tolerance radius 25 px (was 35)**; **2026-11-27: the margin has its own value, `Dwell Margin Px` (default 10 px after gaze trials, registry only), and the tolerance radius is again only the move-away distance, default 35 px (REQ-F15, REQ-F67; AC-63–AC-65 Pass in cursor dwell, scripted; AC-63 and AC-64 by gaze Pass at 10 px)**; **2026-12-06: the diagnostic report reads no input report and holds no gaze (REQ-F80 amended, AC-66); a host can leave it out of its build (REQ-F112, for SimonSays Gaze)** |
+| **Version** | 1.27 (2026-12-06) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 
 ---
@@ -629,9 +629,12 @@ force one.
   `GetLastError` per metadata query (attributes / preparsed / caps / strings),
   and, when blocked, a retry with the shared `GENERIC_READ` open `SSGazeReader`
   uses; every HID eye-tracker device (usage 0x12/0x01 detail);
-  the unique image names of all running processes; HID capabilities and value
-  caps; a decoded gaze capture (raw + mapped px); and a min/max gaze-range
-  summary; and the Stream Engine status section (REQ-F101). It SHALL be
+  the unique image names of all running processes; the Stream Engine status
+  section (REQ-F101); and the eye tracker's HID capabilities and value caps,
+  the display's physical and pixel size, and the gaze-usage mapping
+  assumption. It SHALL read **no input report** and hold **no gaze** from any
+  device: no report bytes, decoded values, mapped pixels, report counts or
+  gaze ranges; it says so in its last line. It SHALL be
   written **only on request**: from the dwell window's button (REQ-F102), or
   once at reader-thread start when env var `SIMONSAYS_HID_DUMP` is set. The
   compile-time switch `SSGAZE_ENABLE_HID_DUMP` (default `0` since 2026-10-22;
@@ -643,6 +646,12 @@ force one.
   search order applies, and dumps from earlier versions are left in the root,
   unread — no migration.)* *(Amended 2026-10-22: no longer written at every
   startup; the switch was `1` while device detection was being broadened.)*
+  *(Amended 2026-12-06: the decoded gaze capture — up to 120 HID input
+  reports, raw and mapped to pixels — and its min/max range summary are
+  removed, so the report holds no gaze. Checking the gaze mapping of a new
+  device is left to a live on-screen check that keeps gaze in memory, to be
+  specified; until then §13 uses the LOOK probe. A host can leave the report
+  out of its build, REQ-F112.)*
 - **REQ-F102 [Done]** THE dwell window SHALL provide a **Save diagnostic
   report…** button (`IDC_DWELL_DUMP_BUTTON`, right column below the Detected
   group). WHEN pressed, THE SYSTEM SHALL write the REQ-F80 report on a
@@ -658,6 +667,16 @@ force one.
   languages (the Arabic, Chinese, Hebrew, Hindi, Japanese, Korean and Russian
   wording awaits native review). *(Added 2026-10-22. Since 2026-11-17 a host
   other than SimonSays may hide the button, REQ-F109; SimonSays shows it.)*
+- **REQ-F112 [Done]** *(numbered out of range; belongs to this section.)*
+  WHERE a host project defines `SSGAZE_NO_DIAGNOSTIC_DUMP`, THE build SHALL
+  leave the REQ-F80 report out: none of its code is compiled,
+  `SIMONSAYS_HID_DUMP` does nothing, and
+  `SSGazeReader::StartDiagnosticDump` returns `false` without writing or
+  posting anything (`DiagnosticDumpPath` stays). Defining it together with
+  `SSGAZE_ENABLE_HID_DUMP` `1` SHALL stop the build with an error. Such a
+  host also hides the REQ-F102 button (REQ-F109). SimonSays leaves the
+  switch undefined, so its report is unchanged. *(Added 2026-12-06 for
+  SimonSays Gaze, which builds the report out.)*
 
 ### 6.10 Tobii Stream Engine provider (Layer 1 backend)
 
@@ -810,10 +829,10 @@ single build covers both.*
   memory only, by design and by requirement. Passing it between two processes
   on the same computer is neither storage nor a transfer to another device;
   §1.3 is met by making the record unreachable for any other process.*
-  **Scope note:** REQ-F80's diagnostic dump records a decoded gaze capture and
-  a min/max range summary. It is a HID-reader facility covering HID devices
-  brought up per §13, and it SHALL NOT be extended to the Stream Engine
-  provider. Keep this prohibition commented in `SSTobiiGaze.cpp`.
+  **Scope note:** REQ-F80's diagnostic report holds no gaze from any provider
+  (since 2026-12-06 it reads no HID input report either). It SHALL NOT be
+  extended to record gaze, and its Stream Engine section stays status only
+  (REQ-F101). Keep this prohibition commented in `SSTobiiGaze.cpp`.
 - **REQ-N09 [Done]** THE dwell window SHALL use 10 pt Segoe UI, like Settings
   ([`settings.spec.md`](settings.spec.md) SET-N05), and SHALL fit a 1280×720
   work area (the app is DPI-unaware, so the logical size counts); hence the
@@ -1188,6 +1207,7 @@ accelerator in the normal message loop).
 | Helper relaunch / back-off after 3 quick exits / "stable run" | 2000 ms / 30000 ms / 60000 ms | `SSTobiiGaze.cpp` `kRetryMs` / `kBackoffMs` / `kStableRunMs` |
 | ~~Detector cursor sample~~ | retired in v1.6 (timer id 3 freed) | — |
 | Diagnostic dump switch | `SSGAZE_ENABLE_HID_DUMP` = 0 (dump on request: button or `SIMONSAYS_HID_DUMP`; 1 forces it at every startup) | `SSGazeReader.cpp` |
+| Diagnostic report built out | `SSGAZE_NO_DIAGNOSTIC_DUMP` undefined (a host project defines it to leave the report out, REQ-F112) | host project's preprocessor definitions |
 | Detector passive refresh | 3000 ms | `TIMER_DWELL_DETECT` (id `3`; must stay unique among the main window's timer ids — see the REQ-F24 note) |
 | Gaze router poll | 50 ms | `TIMER_DWELL_GAZE` |
 | Device-change debounce | 800 ms | `TIMER_DWELL_DEVCHANGE` |
@@ -1206,15 +1226,16 @@ To bring up a **new** HID eye tracker on any machine:
 
 1. With the tracker's HID/streaming mode ON, run the Release exe, open the
    Gaze / Dwell-click window (`F3`) and press **Save diagnostic report…**
-   (REQ-F102); slowly sweep gaze to all four screen corners for the next ~4 s.
-   (Alternatively launch with env `SIMONSAYS_HID_DUMP=1` and sweep right after
-   startup.)
-2. Read `%LocalAppData%\SimonSays\debug\hid_dump.txt`. Use the **value caps** + **per-report
-   decoded usages** + **mapped px / min-max summary** to identify the gaze X/Y
-   usages, units, origin, and axis assignment (compare against the display geometry
-   the report prints).
+   (REQ-F102). (Alternatively launch with env `SIMONSAYS_HID_DUMP=1`.)
+2. Read `%LocalAppData%\SimonSays\debug\hid_dump.txt`. Use the **value caps**
+   (usages, logical ranges, bit sizes) to find the candidate gaze X/Y usages
+   and their units, and compare them with the display geometry the report
+   prints. The report reads no input report, so it cannot show where the gaze
+   lands (REQ-F80, amended 2026-12-06).
 3. Encode findings in `SSGazeReader.cpp` (`kGazeUsageX/Y` + `SelectGazeFields` +
-   `MapGazeUmToPx`). Validate live via the dwell window LOOK probe.
+   `MapGazeUmToPx`). Validate live via the dwell window LOOK probe, which
+   fires only if the mapped gaze lands on it; a live on-screen corner check
+   that keeps gaze in memory is to be specified (REQ-F80 note).
 
 Hardware-free pipeline testing: set `SSGAZE_DEBUG_FEED_CURSOR 1` (feeds the cursor
 as synthetic HID), or call `SSGazeReader::InjectFakeSample`.
@@ -1800,6 +1821,26 @@ appverif -disable * -for SimonSays.exe
   `DWELL_DEFAULT_MARGIN_PX`, which the same code paths use;
   HKCU\SOFTWARE\SimonSays exported before each run and imported after, the
   same as before.)*
+- **AC-66 (REQ-F80, REQ-N08) [Pass — by inspection; a run with a HID
+  tracker that opens is pending]** A report holds no gaze: the code that
+  writes it calls no `ReadFile` and no `HidP_Get*UsageValue`, and the file
+  ends with "Input reports are not read: this report holds no gaze data."
+  after the eye tracker's capabilities, value caps, display size and mapping
+  assumption. *(2026-12-06: by inspection of `DumpHidDiagnostics`. Not run:
+  on the developer's machine, an Eye Tracker 5, no HID eye tracker opens
+  (AC-32), so the capability section and the last line cannot be printed
+  there.)*
+- **AC-67 (REQ-F112) [Pass]** A build with `SSGAZE_NO_DIAGNOSTIC_DUMP`
+  defined contains none of the report's text (its title, section headings
+  and `SIMONSAYS_HID_DUMP`), while the default build still does. The
+  `#error` for both switches together is checked by inspection.
+  *(2026-12-06: `SimonSays.vcxproj` Release Win32 and x64 built a second
+  time with the switch, into a scratch folder: none of the report's texts
+  in either executable. The normal Release builds hold all of them, the
+  new last line included, and neither "Gaze report capture" nor "Capture
+  summary". No build imports or names a networking DLL. Build gate the
+  same day: Debug and Release Win32 and `SimonSaysGaze64` Debug and Release
+  x64 clean, x64 Release with its known warnings only.)*
 Build gate: Debug **and** Release Win32 compile clean (only the pre-existing
 `CategoryWindow.cpp` / `utils.cpp` C4244 warnings; the `C4267` narrowing
 warnings appear on x64 only, where `size_t` is 64-bit), **and**
@@ -1845,6 +1886,7 @@ four clean; the x64 app build also clean.*
 | Tobii Stream Engine provider (REQ-F90–F93) | ✅ Done | **Field-verified 2026-07-07 on 4C + PCEye5**: Auto direct-gaze dwell + vendor coexistence with TD Control / WEC / no software (AC-17 Pass) |
 | 64-bit gaze helper (REQ-F96–F100) | ✅ Done | **Field-verified 2026-10-22 on the Eye Tracker 5**: helper route, gaze streaming + LOOK probe (AC-23), tracking off/on (AC-24), lifecycle (AC-25), Tobii Experience coexistence (AC-26). 4C still in-process with no helper (AC-27, 2026-10-23); AC-20 on the 4C and a no-Tobii machine not re-run. **2026-11-14:** the same project also builds the 32-bit helper for an x64 app (REQ-F96/F97 amended); AC-50 Pass (core part, 2026-11-15, 4C); AC-51 shown for the solution route only; AC-23–AC-26 not re-run after the change (no Eye Tracker 5 at hand) |
 | Stream Engine dump section (REQ-F101) | ✅ Done | Status only — no sensor-derived values, no device URL (AC-29 Pass) |
+| Gaze-free diagnostic report + build-out switch (REQ-F80 amended, REQ-F112) | ✅ Done | 2026-12-06: the HID capture and range summary are gone, the report reads no input report (AC-66, by inspection); `SSGAZE_NO_DIAGNOSTIC_DUMP` leaves the report out of a host's build (AC-67); a live on-screen corner check is to be specified |
 | Diagnostic report on demand (REQ-F80 amended, REQ-F102) | ✅ Done | 2026-10-22: no dump at startup unless `SIMONSAYS_HID_DUMP`; dwell-window button writes it on a background thread and opens Explorer (AC-30–AC-34 Pass); same day, RTL probe placement fixed (AC-22 correction) |
 | Stream Engine licensing basis (§18, REQ-N08) | ✅ Done | v1.8: Interactive Use under the user's own end-user licence; no storage or transfer (REQ-N08 / AC-19), no redistribution, no build-time dependency (REQ-N02), vendor stack unaffected (AC-17) |
 | WinRT gaze API provider (`Windows.Devices.Input.Preview`) | ⛔ Parked | Needs MSIX package identity (`gazeInput`) + CoreWindow (`GetForCurrentView`, no HWND interop); see §18 |
@@ -2126,7 +2168,7 @@ four clean; the x64 app build also clean.*
   the 173 mm height.
 - `(0,0)` on both axes is the "no valid gaze" sentinel → skipped.
 - Constants live in `SSGazeReader.cpp`: `kGazeUsageX=0x21`, `kGazeUsageY=0x22`. To
-  re-validate or port to another device, swap/adjust these per a §13 dump.
+  re-validate or port to another device, swap/adjust these per §13.
 
 ## Appendix B — Windows Eye Control state (CloudStore)
 
