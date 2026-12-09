@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | BTN-SPEC |
-| **Status** | Active — reverse-engineered from shipping source (v0.7); smart text layout + centered icon option added 2026-07-10; PNG/JPG icon support added 2026-07-11; label length clamped (BTN-F46) 2026-09-25; paste chords forwarded (BTN-F71) 2026-10-09; display text (BTN-F47) 2026-10-11; top/bottom icon auto-size capped by the label line (BTN-F30) 2026-10-16; gaze hover (BTN-F66) 2026-10-24; resting-cursor guard for armed dialog buttons (BTN-F75) 2026-11-02; per-button dwell repeat, second stage and dwell time added 2026-11-16 (BTN-F82); icon kept `iconPadding` inside the border (BTN-F30) 2026-11-19; subclass hooks (BTN-F83) and the `SSCheckbox` checkbox (BTN-F84 to BTN-F88) 2026-11-22; the `SSRadioButton` radio button (BTN-F89 to BTN-F93) 2026-11-22; a framed look with `BS_PUSHLIKE` (BTN-F94) 2026-11-22; a dwell kept within the tolerance radius around the button (BTN-F63) 2026-11-25; that margin has its own value, no longer the tolerance radius (BTN-F63) 2026-11-27; a move carries the dwell state (BTN-F03) 2026-11-27; a click that leaves activation and focus alone (BTN-F95) 2026-12-05 |
-| **Version** | 1.20 (2026-12-05) |
+| **Status** | Active — reverse-engineered from shipping source (v0.7); smart text layout + centered icon option added 2026-07-10; PNG/JPG icon support added 2026-07-11; label length clamped (BTN-F46) 2026-09-25; paste chords forwarded (BTN-F71) 2026-10-09; display text (BTN-F47) 2026-10-11; top/bottom icon auto-size capped by the label line (BTN-F30) 2026-10-16; gaze hover (BTN-F66) 2026-10-24; resting-cursor guard for armed dialog buttons (BTN-F75) 2026-11-02; per-button dwell repeat, second stage and dwell time added 2026-11-16 (BTN-F82); icon kept `iconPadding` inside the border (BTN-F30) 2026-11-19; subclass hooks (BTN-F83) and the `SSCheckbox` checkbox (BTN-F84 to BTN-F88) 2026-11-22; the `SSRadioButton` radio button (BTN-F89 to BTN-F93) 2026-11-22; a framed look with `BS_PUSHLIKE` (BTN-F94) 2026-11-22; a dwell kept within the tolerance radius around the button (BTN-F63) 2026-11-25; that margin has its own value, no longer the tolerance radius (BTN-F63) 2026-11-27; a move carries the dwell state (BTN-F03) 2026-11-27; a click that leaves activation and focus alone (BTN-F95) 2026-12-05; a finger or pen held on a repeat or second-stage button as the left mouse button (BTN-F96) 2026-12-09 |
+| **Version** | 1.21 (2026-12-09) |
 | **REQ prefix** | `BTN-F##` (functional), `BTN-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`include/SSButton.h`](../../include/SSButton.h), [`src/SSButton.cpp`](../../src/SSButton.cpp) |
@@ -335,11 +335,13 @@ correctness depends on an environment assumption.
   client rect while enabled it SHALL set activation source = `Mouse` and fire the
   click. (Press also cancels any dwell and starts a cooldown — see §6.9 /
   [`dwell.spec.md`](dwell.spec.md) REQ-F16.) A press held on a button set to
-  repeat or to a second stage follows BTN-F67 instead.
+  repeat or to a second stage follows BTN-F67 instead. On such a button a
+  finger or a pen presses and releases it the same way (BTN-F96).
 - **BTN-F62 [Done]** WHEN `Space` or `Enter` is pressed and released while enabled
   THE SYSTEM SHALL set activation source = `Keyboard` and fire the click.
 - **BTN-F63 [Done]** WHILE the cursor is over the button THE SYSTEM SHALL show the
-  hover state and request `WM_MOUSELEAVE`; ON leave it SHALL clear hover/pressed.
+  hover state and request `WM_MOUSELEAVE`; ON leave it SHALL clear hover/pressed
+  (not the press of a finger or pen, BTN-F96: it is not the cursor's).
   A dwell in progress is kept for up to *LeaveGrace* off the button
   ([`dwell.spec.md`](dwell.spec.md) REQ-F15, since 2026-11-24, 150 ms by
   default; it was cancelled at once before). Within the margin of its edge
@@ -363,7 +365,8 @@ correctness depends on an environment assumption.
 - **BTN-F67 [Done]** WHERE a button is set to repeat while held or to a
   second stage (`SetDwellRepeat( RepeatWhileHeld | SecondStage, ms )`,
   [`dwell.spec.md`](dwell.spec.md) REQ-F106/F107), WHILE the left mouse
-  button stays pressed on it with the pointer inside, THE SYSTEM SHALL fire
+  button (or a finger or a pen, BTN-F96) stays pressed on it with the
+  pointer inside, THE SYSTEM SHALL fire
   the click (activation source `Mouse`) once `ms` have passed; for repeat
   while held it SHALL fire again every `ms`, each interval counted from when
   the one before was due as in REQ-F106, and for a second stage it SHALL
@@ -384,6 +387,28 @@ correctness depends on an environment assumption.
   SimonSays' input flyout: while it is open, a click on the bar's preview or
   `Play` leaves the flyout open and typed in
   ([`settings.spec.md`](settings.spec.md) SET-F62).)*
+- **BTN-F96 [Done*] (touch and pen hold)** WHERE a button is set to repeat
+  while held or to a second stage (BTN-F67), WHEN the first finger, or a pen
+  tip without its barrel button, touches it while enabled THE SYSTEM SHALL
+  press it then as BTN-F61 does (dwell cancelled and cooldown, REQ-F16; the
+  pressed look; the focus unless BTN-F95), without capturing the mouse;
+  WHILE it stays down BTN-F67 SHALL apply with its own position in place of
+  the cursor's; and WHEN it lifts on the button THE SYSTEM SHALL fire the
+  click (activation source `Mouse`, as a tap reported before) unless the
+  hold fired. A lift off the button, a cancelled contact
+  (`POINTER_FLAG_CANCELED`) or a lost one (`WM_POINTERCAPTURECHANGED`) fires
+  nothing. The button handles that finger's or pen's `WM_POINTERDOWN`,
+  `WM_POINTERUPDATE` and `WM_POINTERUP` itself, so Windows makes no click or
+  right click from them. Everything else is left to Windows as before:
+  buttons that fire once, the mouse, a second finger and the barrel button;
+  a finger held on a button that fires once still becomes Windows' right
+  click when lifted. *(Added 2026-12-09 for SimonSays Gaze's keyboard
+  (KBD-F69): left to Windows, a finger or pen press arrives only on lifting
+  and a held one becomes a right click (SimonSays Gaze's SPK-13). No
+  SimonSays button repeats or has a second stage, so SimonSays is unchanged.
+  `GetPointerType` needs Windows 8; SimonSays already needs Windows 10.
+  Done* because tested with Windows' simulated touch and pen only. AC-38
+  Pass.)*
 
 ### 6.8 Dialog & layout integration
 
@@ -677,8 +702,10 @@ transparent target). Draw goes through `ID2D1DeviceContext::DrawText` +
 
 ### 8.3 State machine (input)
 `Idle → (LBUTTONDOWN: capture+pressed) → LBUTTONUP inside → fire(Mouse)`; keyboard
-`Space/Enter down → pressed → up → fire(Keyboard)`; `MOUSELEAVE`/`KILLFOCUS`
-clear transient state. Dwell adds a parallel timer-driven path — see
+`Space/Enter down → pressed → up → fire(Keyboard)`; on a repeat or second-stage
+button a finger or pen `POINTERDOWN: pressed (no mouse capture) → POINTERUP
+inside → fire(Mouse)` (BTN-F96); `MOUSELEAVE` (not for a finger's press) /
+`KILLFOCUS` clear transient state. Dwell adds a parallel timer-driven path — see
 [`dwell.spec.md`](dwell.spec.md) §8.1.
 
 ### 8.4 Dwell hosting — see [`dwell.spec.md`](dwell.spec.md) §8.1–§8.3.
@@ -827,6 +854,9 @@ N/A — the control has no diagnostic dump of its own. (HID/gaze diagnostics liv
 - Null `WM_SETTEXT` lParam → empty label.
 - Disabled button (`WM_ENABLE` false) cancels any in-progress dwell.
 - `WM_CAPTURECHANGED` to another window clears the pressed state.
+- A finger or pen contact that is cancelled (`POINTER_FLAG_CANCELED`) or
+  lost (`WM_POINTERCAPTURECHANGED`) ends its press without a click; a second
+  finger and a pen's barrel button are left to Windows (BTN-F96).
 - Moved-from SSButton will not destroy the (now re-owned) HWND.
 - Zero-size icon area (`autoSize <= 0`) → icon/emoji skipped, label fills.
 - Missing/corrupt/undecodable `.png`/`.jpg` icon file → no icon, no crash
@@ -1064,6 +1094,21 @@ N/A — the control has no diagnostic dump of its own. (HID/gaze diagnostics liv
   and a click on `Categories`, which never sets it, still activated the bar.
   That the default click puts the focus on the button itself was not
   measured.)*
+- **AC-38 (BTN-F96) [Pass]** On buttons set to a second stage and to repeat
+  while held, a finger and a pen press at contact and release at lift: a tap
+  fires once, a hold fires as the left mouse button's does (BTN-F67), the
+  focus stays where it was, and no right click or menu follows; a button
+  that fires once still gets Windows' handling. *(Scripted 2026-12-09
+  through SimonSays Gaze's keyboard, built with this `SSButton`, with
+  Windows' simulated touch and pen (`InjectSyntheticPointerInput`; its
+  `spikes/spk-13/check_touch_pen.ps1`), each the same as the mouse: taps
+  on a, b and c typed "abc", a double tap on a "aa"; e held 2.5 s typed e
+  and opened its variants, the first of which gave é; Backspace held 3 s
+  removed 9 of 30 characters (the mouse 10). The text box kept the focus
+  throughout, and no menu or Windows touch keyboard appeared. b, which
+  fires once, held 2 s typed nothing (Windows' right click, unchanged; the
+  mouse types b on release), and a pen tap with its barrel button held
+  typed nothing. The mouse gave the same results as before the change.)*
 
 Build gate: Debug **and** Release Win32 compile clean (apart from pre-existing
 warnings noted project-wide).
@@ -1101,6 +1146,7 @@ warnings noted project-wide).
 | `SSRadioButton`, its dialog conversion and the dwell opt-out (BTN-F89 to BTN-F93) | ⚠️ Done* | 2026-11-22: the Gaze / Dwell-click window's mode choices, Off kept out of dwell; AC-31 to AC-33 Pass (scripted), AC-34 Pass in cursor dwell (misses explained: REQ-F64 forces HID dwell while the tracker sees someone), AC-35 Pass (by gaze, the developer) |
 | Framed look with `BS_PUSHLIKE` (BTN-F94) | ⚠️ Done* | 2026-11-22: builds; no SimonSays dialog uses it; AC-36 Pending (SimonSays Gaze) |
 | No-activate click (BTN-F95) | ✅ Done | 2026-12-05: the bar's preview and `Play` while the input flyout is open; AC-37 scripted 2026-12-05 |
+| Touch and pen hold on repeat / second-stage buttons (BTN-F96) | ⚠️ Done* | 2026-12-09: AC-38 scripted through SimonSays Gaze with simulated touch and pen; no SimonSays button uses these policies |
 
 ---
 
@@ -1122,6 +1168,9 @@ warnings noted project-wide).
 - **One dwell timer per button** (fixed timer id) — a button dwells one fixation
   at a time.
 - **Focus uses the hover color** for its background (BTN-F22) — see §19.
+- **Touch and pen holds (BTN-F96) were tested with simulated input only**, not
+  on a real touch screen or with a real pen; two fingers at once were not
+  tested.
 
 ---
 

@@ -484,6 +484,9 @@ SSButton::SSButton( SSButton && other ) noexcept
   m_mouseHold( other.m_mouseHold ),
   m_mouseHoldStartTick( other.m_mouseHoldStartTick ),
   m_mouseHoldFired( other.m_mouseHoldFired ),
+  m_pointerDown( other.m_pointerDown ),
+  m_pointerId( other.m_pointerId ),
+  m_pointerPt( other.m_pointerPt ),
   m_lastActivation( other.m_lastActivation ),
   m_hIcon( other.m_hIcon ),
   m_hImage( other.m_hImage ),
@@ -1040,7 +1043,8 @@ RECT SSButton::DwellProgressRect( const RECT & client ) const
 // BTN-F67: a left-button press held on a button set to repeat or to a second
 // stage does with the mouse what holding the gaze does (REQ-F106/F107): after
 // the policy's time it fires, then repeats, or sends the second stage once.
-// The pointer must be on the button; off it, the clock starts again.
+// The pointer must be on the button; off it, the clock starts again. A finger
+// or pen (BTN-F96) does not move the cursor: its own position counts then.
 void SSButton::UpdateMouseHold()
 {
   if( !m_pressed || !IsEnabled() || m_dwellRepeat == SSButtonDwellRepeat::Once || m_dwellRepeatMs == 0 )
@@ -1048,9 +1052,10 @@ void SSButton::UpdateMouseHold()
     EndMouseHold();
     return;
   }
-  POINT pt;
+  POINT pt = m_pointerPt;
   RECT rc;
-  GetCursorPos( &pt );
+  if( !m_pointerDown )
+    GetCursorPos( &pt );
   ScreenToClient( m_hwnd, &pt );
   GetClientRect( m_hwnd, &rc );
   if( !PtInRect( &rc, pt ) )
@@ -1087,6 +1092,47 @@ void SSButton::EndMouseHold()
   if( m_mouseHold && m_hwnd )
     KillTimer( m_hwnd, SSBUTTON_HOLD_TIMER_ID );
   m_mouseHold = false;
+}
+
+// BTN-F61 / BTN-F96: the left mouse button, a finger or a pen goes down on the
+// button. The mouse also captures itself; a finger or pen is held by Windows.
+void SSButton::BeginPress()
+{
+  // A real press cancels any in-progress dwell and starts a cooldown so gaze
+  // and physical input can't double-activate the same button.
+  CancelDwell();
+  m_dwellCooldownUntil = GetTickCount() + SSDwellConfig::Instance().GetCooldownMs();
+  m_pressed = true;
+  // BTN-F67: a button set to repeat or to a second stage watches the hold.
+  m_mouseHoldFired = false;
+  if( m_dwellRepeat != SSButtonDwellRepeat::Once && m_dwellRepeatMs > 0 )
+  {
+    m_mouseHold = true;
+    m_mouseHoldStartTick = GetTickCount();
+    SetTimer( m_hwnd, SSBUTTON_HOLD_TIMER_ID, SSBUTTON_DWELL_INTERVAL, nullptr );
+  }
+  if( !m_noActivate ) // BTN-F95: SetFocus would activate our window
+    ::SetFocus( m_hwnd );
+  InvalidateRect( m_hwnd, nullptr, FALSE );
+}
+
+// BTN-F61 / BTN-F96: it comes up; a click when on the button, unless the hold
+// fired already (BTN-F67).
+void SSButton::EndPress( bool inside )
+{
+  const bool held = m_mouseHoldFired;
+  HWND hwnd = m_hwnd;
+  EndMouseHold();
+  m_mouseHoldFired = false;
+  if( GetCapture() == hwnd )
+    ReleaseCapture();
+  m_pressed = false;
+  InvalidateRect( hwnd, nullptr, FALSE );
+  if( !held && inside && IsWindowEnabled( hwnd ) )
+  {
+    m_lastActivation = SSButtonActivation::Mouse;
+    FireClick( hwnd );
+  }
 }
 
 void SSButton::SetDwellRepeat( SSButtonDwellRepeat policy, UINT timeMs )
@@ -1936,44 +1982,18 @@ LRESULT CALLBACK SSButton::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
     case WM_LBUTTONDBLCLK:
       if( IsWindowEnabled( hwnd ) )
       {
-        // A real click cancels any in-progress dwell and starts a cooldown so
-        // gaze and physical input can't double-activate the same button.
-        pThis->CancelDwell();
-        pThis->m_dwellCooldownUntil = GetTickCount() + SSDwellConfig::Instance().GetCooldownMs();
         SetCapture( hwnd );
-        pThis->m_pressed = true;
-        // BTN-F67: a button set to repeat or to a second stage watches the hold.
-        pThis->m_mouseHoldFired = false;
-        if( pThis->m_dwellRepeat != SSButtonDwellRepeat::Once && pThis->m_dwellRepeatMs > 0 )
-        {
-          pThis->m_mouseHold = true;
-          pThis->m_mouseHoldStartTick = GetTickCount();
-          SetTimer( hwnd, SSBUTTON_HOLD_TIMER_ID, SSBUTTON_DWELL_INTERVAL, nullptr );
-        }
-        if( !pThis->m_noActivate ) // BTN-F95: SetFocus would activate our window
-          ::SetFocus( hwnd );
-        InvalidateRect( hwnd, nullptr, FALSE );
+        pThis->BeginPress();
       }
       return 0;
 
     case WM_LBUTTONUP:
       if( pThis->m_pressed )
       {
-        const bool held = pThis->m_mouseHoldFired; // BTN-F67: the hold fired already
-        pThis->EndMouseHold();
-        pThis->m_mouseHoldFired = false;
-        ReleaseCapture();
-        pThis->m_pressed = false;
-        InvalidateRect( hwnd, nullptr, FALSE );
-
         POINT pt = { GET_X_LPARAM( lParam ), GET_Y_LPARAM( lParam ) };
         RECT  rc;
         GetClientRect( hwnd, &rc );
-        if( !held && PtInRect( &rc, pt ) && IsWindowEnabled( hwnd ) )
-        {
-          pThis->m_lastActivation = SSButtonActivation::Mouse;
-          pThis->FireClick( hwnd );
-        }
+        pThis->EndPress( PtInRect( &rc, pt ) != FALSE );
       }
       return 0;
 
@@ -2018,13 +2038,70 @@ LRESULT CALLBACK SSButton::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
     case WM_MOUSELEAVE:
       pThis->m_trackMouse = false;
       pThis->m_hovered = false;
-      if( !pThis->m_keyDown ) pThis->m_pressed = false;
+      if( !pThis->m_keyDown && !pThis->m_pointerDown ) pThis->m_pressed = false; // a finger's press is not the cursor's (BTN-F96)
       // REQ-F15 (since 2026-11-24): leaving no longer cancels a dwell at once;
       // the timer cancels it after the blink gap off the button. A held
       // button (REQ-F106/F107) still ends its hold here.
       if( pThis->m_dwellHeld ) pThis->CancelDwell();
       InvalidateRect( hwnd, nullptr, FALSE );
       return 0;
+
+      // ------------------------------------------------------------------
+      // Touch and pen (BTN-F96). On a button that watches the hold, the first
+      // finger or the pen tip presses at contact and releases at lift, as the
+      // left mouse button does. Left to Windows, the press would come only at
+      // lift and a held finger or pen would become a right click. Everything
+      // else (other buttons, a second finger, the pen's barrel button) still
+      // goes to Windows.
+      // ------------------------------------------------------------------
+    case WM_POINTERDOWN:
+    {
+      const UINT32 id = GET_POINTERID_WPARAM( wParam );
+      POINTER_INPUT_TYPE type = PT_POINTER;
+      if( !pThis->m_pointerDown && IS_POINTER_PRIMARY_WPARAM( wParam ) && !IS_POINTER_SECONDBUTTON_WPARAM( wParam ) &&
+          pThis->m_dwellRepeat != SSButtonDwellRepeat::Once && pThis->m_dwellRepeatMs > 0 && IsWindowEnabled( hwnd ) &&
+          GetPointerType( id, &type ) && ( type == PT_TOUCH || type == PT_PEN ) )
+      {
+        pThis->m_pointerDown = true;
+        pThis->m_pointerId = id;
+        pThis->m_pointerPt = { GET_X_LPARAM( lParam ), GET_Y_LPARAM( lParam ) };
+        pThis->BeginPress();
+        return 0;
+      }
+      break;
+    }
+
+    case WM_POINTERUPDATE:
+      if( pThis->m_pointerDown && GET_POINTERID_WPARAM( wParam ) == pThis->m_pointerId )
+      {
+        pThis->m_pointerPt = { GET_X_LPARAM( lParam ), GET_Y_LPARAM( lParam ) };
+        return 0;
+      }
+      break;
+
+    case WM_POINTERUP:
+      if( pThis->m_pointerDown && GET_POINTERID_WPARAM( wParam ) == pThis->m_pointerId )
+      {
+        pThis->m_pointerDown = false;
+        POINT pt = { GET_X_LPARAM( lParam ), GET_Y_LPARAM( lParam ) };
+        ScreenToClient( hwnd, &pt );
+        RECT rc;
+        GetClientRect( hwnd, &rc );
+        // A cancelled contact fires nothing.
+        pThis->EndPress( !IS_POINTER_CANCELED_WPARAM( wParam ) && PtInRect( &rc, pt ) );
+        return 0;
+      }
+      break;
+
+    case WM_POINTERCAPTURECHANGED:
+      // The contact went elsewhere: like a lost mouse capture, nothing fires.
+      if( pThis->m_pointerDown && GET_POINTERID_WPARAM( wParam ) == pThis->m_pointerId )
+      {
+        pThis->m_pointerDown = false;
+        pThis->EndPress( false );
+        return 0;
+      }
+      break;
 
       // ------------------------------------------------------------------
       // Dwell-click timer (gaze activation)
@@ -2148,6 +2225,7 @@ LRESULT CALLBACK SSButton::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
     case WM_DESTROY:
       pThis->CancelDwell(); // kill the timer while the HWND is still valid
       pThis->EndMouseHold(); // BTN-F67: its timer too
+      pThis->m_pointerDown = false; // BTN-F96
       if( s_gazeHoverHwnd == hwnd ) s_gazeHoverHwnd = nullptr; // BTN-F66: never point at a dead window
       pThis->m_hwnd = nullptr;
       break;

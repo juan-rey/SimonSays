@@ -416,6 +416,8 @@ private:
   void EndHeldDwell();               // REQ-F106/F107: the repeats or the second stage are over
   void UpdateMouseHold();            // BTN-F67: hold-timer tick
   void EndMouseHold();               // BTN-F67: stops the hold timer
+  void BeginPress();                 // BTN-F61 / BTN-F96: a left button, finger or pen goes down
+  void EndPress( bool inside );      // BTN-F61 / BTN-F96: it comes up; inside = on the button
   // Current tracking point in this button's client coordinates, from the gaze
   // provider chain per the active dwell mode. Returns false when unavailable.
   bool GetTrackingPoint( POINT & clientPt ) const;
@@ -472,6 +474,10 @@ private:
   bool     m_mouseHold          = false;    // the hold timer runs
   DWORD    m_mouseHoldStartTick = 0;        // start of the current interval or of the second stage's wait
   bool     m_mouseHoldFired     = false;    // the hold fired: the release fires nothing more
+  // BTN-F96: a finger or pen pressing a repeat or second-stage button.
+  bool     m_pointerDown        = false;    // its press is on: its messages are handled here
+  UINT32   m_pointerId          = 0;        // which pointer
+  POINT    m_pointerPt          = { 0, 0 }; // where it is (screen px); read by the hold instead of the cursor
   SSButtonActivation m_lastActivation = SSButtonActivation::None; // source of the last FireClick
 
   COLORREF m_backgroundColor = RGB( 240, 240, 240 ); // Default COLOR_BTNFACE or custom when bgType == Color
