@@ -1867,6 +1867,21 @@ namespace
     tray = GetChildWindowRect( hTaskbar, L"TrayNotifyWnd" );
   }
 
+  // Whether the strip taken off the work area at the taskbar's edge is wider
+  // than the taskbar's own window there: another program has reserved space
+  // beside the taskbar too (TBR-F01). Scaling can round the two rects apart.
+  bool OtherStripBesideTaskbar( UINT edge, const RECT & strip, const RECT & window, const RECT & monitor )
+  {
+    const int ROUNDING = 2;
+    switch( edge )
+    {
+      case ABE_TOP:   return window.top <= monitor.top + ROUNDING && strip.bottom > window.bottom + ROUNDING;
+      case ABE_LEFT:  return window.left <= monitor.left + ROUNDING && strip.right > window.right + ROUNDING;
+      case ABE_RIGHT: return window.right >= monitor.right - ROUNDING && strip.left < window.left - ROUNDING;
+      default:        return window.bottom >= monitor.bottom - ROUNDING && strip.top < window.top - ROUNDING;
+    }
+  }
+
   RECT GetWorkArea( const RECT & onRect )
   {
     MONITORINFO mi = { sizeof( MONITORINFO ) };
@@ -1914,13 +1929,15 @@ TaskbarGeometry GetTaskbarGeometry()
         case ABE_RIGHT: strip.left = mi.rcWork.right;   inset = mi.rcWork.right < mi.rcMonitor.right; break;
         default:        strip.top = mi.rcWork.bottom;   inset = mi.rcWork.bottom < mi.rcMonitor.bottom; break;
       }
-      // Not inset (e.g. auto-hide could not be turned off): the taskbar's own
+      // Not inset (e.g. auto-hide could not be turned off), or inset further
+      // by another program's strip (e.g. a docked keyboard): the taskbar's own
       // window rect, which is scaled too, when it lies on the monitor.
       RECT probe;
-      if( inset )
-        g.taskbar = strip;
-      else if( IntersectRect( &probe, &g.window, &mi.rcMonitor ) && EqualRect( &probe, &g.window ) )
+      const bool windowOnMonitor = IntersectRect( &probe, &g.window, &mi.rcMonitor ) && EqualRect( &probe, &g.window );
+      if( windowOnMonitor && ( !inset || OtherStripBesideTaskbar( g.edge, strip, g.window, mi.rcMonitor ) ) )
         g.taskbar = g.window;
+      else if( inset )
+        g.taskbar = strip;
       else
         g.taskbar = appBarData.rc;
     }

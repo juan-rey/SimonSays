@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | TBR-SPEC |
-| **Status** | Active — created 2026-10-06. TBR-F01–F04 reverse-engineered from shipping source; TBR-F10–F13 (taskbar kept shown while running, show-once Widgets hint) added the same day; AC-3–AC-7 verified manually 2026-10-07. Phase 1 of the taskbar-geometry work (any edge, Regular/Thin tiers, vertical stack, dynamic width, edge-aware category window, live relayout — TBR-F20–F23, F30, F40, N03; TBR-F01/F02 amended) added 2026-10-11; its ACs verified manually 2026-10-11. Phase 2 (input flyout placement, touch keyboard beside it — TBR-F31/F32; TBR-F21/F22 amended) added 2026-10-11, AC-16/AC-17 verified the same day; an open input flyout moved along on a relayout instead of closed (TBR-F31/F40 amended, settings.spec.md SET-F63) 2026-12-04 |
-| **Version** | 1.3 (2026-12-04) |
+| **Status** | Active — created 2026-10-06. TBR-F01–F04 reverse-engineered from shipping source; TBR-F10–F13 (taskbar kept shown while running, show-once Widgets hint) added the same day; AC-3–AC-7 verified manually 2026-10-07. Phase 1 of the taskbar-geometry work (any edge, Regular/Thin tiers, vertical stack, dynamic width, edge-aware category window, live relayout — TBR-F20–F23, F30, F40, N03; TBR-F01/F02 amended) added 2026-10-11; its ACs verified manually 2026-10-11. Phase 2 (input flyout placement, touch keyboard beside it — TBR-F31/F32; TBR-F21/F22 amended) added 2026-10-11, AC-16/AC-17 verified the same day; an open input flyout moved along on a relayout instead of closed (TBR-F31/F40 amended, settings.spec.md SET-F63) 2026-12-04; a strip reserved by another program beside the taskbar no longer counted as taskbar (TBR-F01 amended, AC-19) 2026-12-14 |
+| **Version** | 1.4 (2026-12-14) |
 | **REQ prefix** | `TBR-F##` (functional), `TBR-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`src/MainWindow.cpp`](../../src/MainWindow.cpp) (`Create`, `ComputeBarRect`, `UpdateTaskbarControlsPosition`, `UpdateTaskbarFonts`, `UpdateCategoryButtonText`, `RelayoutIfTaskbarChanged`, `EnsureTaskbarShown`, `RestoreTaskbarAutoHide`, `ShowWidgetsHintOnce`, Z-order timers, `LowLevelMouseProc`), [`src/CategoryWindow.cpp`](../../src/CategoryWindow.cpp) (`PositionNextToBar`, `PlaceNextToBar`, `AutoResizeWindow`), taskbar helpers in [`src/utils.cpp`](../../src/utils.cpp) (`GetTaskbarGeometry`, `TaskbarWindowsChanged`), `\LastRun` flags in [`src/RegistryManager.cpp`](../../src/RegistryManager.cpp) |
@@ -134,8 +134,9 @@ setting.
   bottom, top, left or right (`GetTaskbarGeometry`). THE edge SHALL come from
   `ABM_GETTASKBARPOS`; THE taskbar rectangle SHALL be the strip between the
   monitor's rectangle and its work area on that edge (`GetMonitorInfo`), or,
-  when the work area is not inset there, the taskbar window's own rectangle if
-  it lies on the monitor, and the `ABM_GETTASKBARPOS` rectangle only as a last
+  when the work area is not inset there, or is inset further than the taskbar's
+  window because another program has reserved space on the same edge, the
+  taskbar window's own rectangle if it lies on the monitor, and the `ABM_GETTASKBARPOS` rectangle only as a last
   resort. IF the taskbar cannot be found or read THEN THE SYSTEM SHALL lay the
   bar out as for a 48 px bottom taskbar on the primary monitor and still start.
   *(Amended 2026-10-11: SimonSays used to show `ERROR_TASKBAR_POSITION_ID` and
@@ -143,7 +144,10 @@ setting.
   every table. Amended 2026-10-26: the rectangle was taken from
   `ABM_GETTASKBARPOS`, which answers in physical pixels while everything else
   this DPI-unaware process reads is scaled — at 200% the bar was twice the
-  taskbar's height on a top taskbar and below the screen on a bottom one.)*
+  taskbar's height on a top taskbar and below the screen on a bottom one.
+  Amended 2026-12-14: another program's strip on the taskbar's edge, such as
+  SimonSays Gaze's docked keyboard, was counted as taskbar, so the bar would
+  have grown over it.)*
 - **TBR-F02 [Done]** THE SYSTEM SHALL create the bar as a topmost layered popup
   placed from the taskbar's own rectangle (`ComputeBarRect`), centered across the
   taskbar's thickness: WHEN the Start button is near the start of the taskbar
@@ -420,6 +424,10 @@ static bool RegistryManager::SetWidgetsHintShown();
 - **Scaled display (e.g. 200 %)** → all rects are the scaled ones Windows gives
   a DPI-unaware process; `ABM_GETTASKBARPOS`'s physical rectangle is not used
   (TBR-F01, TBR-N04).
+- **Another program reserves space beside the taskbar** (an app bar on the same
+  edge) → the bar keeps the taskbar's size and place (TBR-F01); the input
+  flyout, placed inside the work area, opens beyond the other program's strip
+  (TBR-F31).
 - **Taskbar not found / not readable** → laid out as a 48 px bottom taskbar
   (TBR-F01); the next successful read relays it out.
 - **Start button not found** → treated as centered: the bar starts at the
@@ -507,6 +515,16 @@ static bool RegistryManager::SetWidgetsHintShown();
   is visible with a bottom taskbar. *(Failed 2026-10-26 before the fix: twice
   the taskbar's height on top, invisible at the bottom. Verified manually by
   the developer on the 200 % computer after the fix, 2026-10-26.)*
+- **AC-19 (TBR-F01, TBR-F31) [Pass]** While another program holds a strip
+  along the taskbar's edge, the bar keeps its size and place, and the input
+  flyout opens above that strip; when the strip is released nothing is left
+  out of place. *(2026-12-15, scripted with the Debug build beside SimonSays
+  Gaze's docked keyboard, a 414 px strip above a bottom taskbar, 1920 × 1080
+  at 100 %, dwell off: the bar stayed at (0, 1033)–(400, 1079) throughout;
+  the input flyout opened at y 549 to 618, above the strip; open while the
+  strip came and went, it moved down to y 963 to 1032 and up again; the
+  open category window moved from y 336–1032 to y 0–696, and back. Not
+  tried by hand.)*
 
 AC-3–AC-7 verified manually by the developer on `Release\SimonSays.exe`,
 2026-10-07; AC-1 and AC-8–AC-15 on 2026-10-11 (AC-11 re-verified after the
@@ -523,6 +541,7 @@ pre-existing C4244 warnings in `CategoryWindow.cpp` / `utils.cpp`
 | Area | Status | Notes |
 |---|---|---|
 | Any-edge support + placement | ✅ Done | TBR-F01/F02; AC-1/AC-10/AC-11 verified 2026-10-11 |
+| Another program's strip on the taskbar's edge | ⚠️ Done* | TBR-F01, 2026-12-14; AC-19 Pass 2026-12-15 (scripted). The category window, 696 px tall at 100 %, is not made shorter, so beside a 414 px strip its lower 78 px stay under it |
 | Scaled displays | ✅ Done | TBR-N04; AC-18 verified at 200 % 2026-10-26 |
 | Dynamic width | ✅ Done | TBR-F20; AC-13 verified 2026-10-11 |
 | Regular / Thin tiers | ✅ Done | TBR-F21; AC-8/AC-9 verified 2026-10-11 |

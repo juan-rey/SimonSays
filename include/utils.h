@@ -186,7 +186,7 @@ struct TaskbarGeometry
   bool found = false;  // false: Shell_TrayWnd or its position could not be read
   UINT edge = ABE_BOTTOM;
   RECT taskbar = {};
-  RECT window = {};    // Shell_TrayWnd's window rect (change detection only)
+  RECT window = {};    // Shell_TrayWnd's window rect (change detection, and the taskbar when its strip cannot be told)
   RECT start = {};     // Start button
   RECT tray = {};      // notification area
   RECT work = {};      // work area of the taskbar's monitor
