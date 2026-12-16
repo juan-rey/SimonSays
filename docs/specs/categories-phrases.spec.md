@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | CAT-SPEC |
-| **Status** | Active — reverse-engineered from shipping source (2026-07-10); PNG/JPG file icons added 2026-07-11; auto-fit window sizing added 2026-08-20; default phrase-set ordering criteria documented 2026-09-12; text normalization on entry (CAT-F50/F51, CAT-N05/N06) added 2026-09-24; bulk entry from pasted text / dropped `.txt` files (CAT-F52–F56, CAT-N09) added 2026-10-09; minimized-window restore and normal-size persistence (CAT-F41/F42) amended 2026-10-10; board files accepted on drop (CAT-F54, import-export.spec.md PORT-F15) 2026-10-10; auto-fit anchored to the taskbar's edge, capped by the work area (CAT-F43) 2026-10-11; phrase ceiling raised from 22 to 24 (§8.4) 2026-10-19; sound files accepted on drop (CAT-F57/F58) 2026-10-30; right-click menu and board information (CAT-F59/F60) 2026-10-30; right-click entries for the button clicked (CAT-F62) 2026-11-01, verified in the app (AC-22) 2026-11-02 |
-| **Version** | 1.10 (2026-11-02) |
+| **Status** | Active — reverse-engineered from shipping source (2026-07-10); PNG/JPG file icons added 2026-07-11; auto-fit window sizing added 2026-08-20; default phrase-set ordering criteria documented 2026-09-12; text normalization on entry (CAT-F50/F51, CAT-N05/N06) added 2026-09-24; bulk entry from pasted text / dropped `.txt` files (CAT-F52–F56, CAT-N09) added 2026-10-09; minimized-window restore and normal-size persistence (CAT-F41/F42) amended 2026-10-10; board files accepted on drop (CAT-F54, import-export.spec.md PORT-F15) 2026-10-10; auto-fit anchored to the taskbar's edge, capped by the work area (CAT-F43) 2026-10-11; phrase ceiling raised from 22 to 24 (§8.4) 2026-10-19; sound files accepted on drop (CAT-F57/F58) 2026-10-30; right-click menu and board information (CAT-F59/F60) 2026-10-30; right-click entries for the button clicked (CAT-F62) 2026-11-01, verified in the app (AC-22) 2026-11-02; the remembered size is the size the window was given, not one it was made smaller to for a smaller work area (CAT-F41 amended) 2026-12-16 |
+| **Version** | 1.11 (2026-12-16) |
 | **REQ prefix** | `CAT-F##` (functional), `CAT-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`src/CategoryWindow.cpp`](../../src/CategoryWindow.cpp), [`include/CategoryWindow.h`](../../include/CategoryWindow.h), [`src/utils.cpp`](../../src/utils.cpp) (serialization), [`include/stdafx.h`](../../include/stdafx.h) (model), [`include/default_phrases.h`](../../include/default_phrases.h) (default sets) |
@@ -347,15 +347,21 @@ implemented in the current source and tagged **[Done]** accordingly.
 - **CAT-F41 [Done]** THE window SHALL be a resizable frameless popup with a
   minimum size (one category button + margins), draggable from its client area
   (`WM_NCHITTEST` → `HTCAPTION`), reflowing its grids on resize; its size is
-  remembered when the setting is on. The remembered size SHALL be the window's
-  **normal** (restored) size — `GetWindowPlacement().rcNormalPosition`, never
-  the rect of a minimized or maximized window — and on load a saved size
+  remembered when the setting is on. The remembered size SHALL be the size
+  the window was **given** — at start, by the user from its frame, or by
+  auto-fit (CAT-F43) — never the rect of a minimized or maximized window, nor
+  a size it was made smaller to while the work area was smaller
+  ([`taskbar.spec.md`](taskbar.spec.md) TBR-F30) — and on load a saved size
   smaller than the window's minimum at the smallest restorable zoom
   (`MIN_SAVED_ZOOM_FACTOR`) SHALL be ignored in favour of the default size.
   *(Amended 2026-10-10: the size was read with `GetWindowRect`, so exiting
   while the window was minimized from outside the app saved the minimized box,
   e.g. `160x28`, and the window opened that small from then on. The load-side
-  check heals boards that already carry such a value.)*
+  check heals boards that already carry such a value. Amended 2026-12-16: it
+  read "the window's **normal** (restored) size —
+  `GetWindowPlacement().rcNormalPosition`", which, while another program's
+  strip made the window shorter, was the shorter size; taskbar.spec.md
+  AC-20.)*
 - **CAT-F42 [Done]** THE SYSTEM SHALL hide the window (not destroy it) on `Esc`,
   on `WM_CLOSE`, and — WHEN the minimize-on-focus-loss setting is on — when it is
   deactivated to another process's window, notifying the main window each time.

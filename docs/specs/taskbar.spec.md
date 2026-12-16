@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | TBR-SPEC |
-| **Status** | Active — created 2026-10-06. TBR-F01–F04 reverse-engineered from shipping source; TBR-F10–F13 (taskbar kept shown while running, show-once Widgets hint) added the same day; AC-3–AC-7 verified manually 2026-10-07. Phase 1 of the taskbar-geometry work (any edge, Regular/Thin tiers, vertical stack, dynamic width, edge-aware category window, live relayout — TBR-F20–F23, F30, F40, N03; TBR-F01/F02 amended) added 2026-10-11; its ACs verified manually 2026-10-11. Phase 2 (input flyout placement, touch keyboard beside it — TBR-F31/F32; TBR-F21/F22 amended) added 2026-10-11, AC-16/AC-17 verified the same day; an open input flyout moved along on a relayout instead of closed (TBR-F31/F40 amended, settings.spec.md SET-F63) 2026-12-04; a strip reserved by another program beside the taskbar no longer counted as taskbar (TBR-F01 amended, AC-19) 2026-12-14 |
-| **Version** | 1.4 (2026-12-14) |
+| **Status** | Active — created 2026-10-06. TBR-F01–F04 reverse-engineered from shipping source; TBR-F10–F13 (taskbar kept shown while running, show-once Widgets hint) added the same day; AC-3–AC-7 verified manually 2026-10-07. Phase 1 of the taskbar-geometry work (any edge, Regular/Thin tiers, vertical stack, dynamic width, edge-aware category window, live relayout — TBR-F20–F23, F30, F40, N03; TBR-F01/F02 amended) added 2026-10-11; its ACs verified manually 2026-10-11. Phase 2 (input flyout placement, touch keyboard beside it — TBR-F31/F32; TBR-F21/F22 amended) added 2026-10-11, AC-16/AC-17 verified the same day; an open input flyout moved along on a relayout instead of closed (TBR-F31/F40 amended, settings.spec.md SET-F63) 2026-12-04; a strip reserved by another program beside the taskbar no longer counted as taskbar (TBR-F01 amended, AC-19) 2026-12-14; the category window fitted into a work area made smaller by such a strip, and given its size and place back when it goes (TBR-F30 amended, AC-20) 2026-12-16 |
+| **Version** | 1.5 (2026-12-16) |
 | **REQ prefix** | `TBR-F##` (functional), `TBR-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`src/MainWindow.cpp`](../../src/MainWindow.cpp) (`Create`, `ComputeBarRect`, `UpdateTaskbarControlsPosition`, `UpdateTaskbarFonts`, `UpdateCategoryButtonText`, `RelayoutIfTaskbarChanged`, `EnsureTaskbarShown`, `RestoreTaskbarAutoHide`, `ShowWidgetsHintOnce`, Z-order timers, `LowLevelMouseProc`), [`src/CategoryWindow.cpp`](../../src/CategoryWindow.cpp) (`PositionNextToBar`, `PlaceNextToBar`, `AutoResizeWindow`), taskbar helpers in [`src/utils.cpp`](../../src/utils.cpp) (`GetTaskbarGeometry`, `TaskbarWindowsChanged`), `\LastRun` flags in [`src/RegistryManager.cpp`](../../src/RegistryManager.cpp) |
@@ -251,9 +251,21 @@ setting.
   minimized), UNLESS the user dragged it this session (moved without a size
   change, seen at `WM_EXITSIZEMOVE`); a change of taskbar edge SHALL re-place
   it even then. A change of the bar's width alone does not move it. Auto-fit
-  keeps the edge facing the taskbar in place (CAT-F43). *(Amended 2026-10-11:
+  keeps the edge facing the taskbar in place (CAT-F43). WHEN the work area of
+  the taskbar's monitor changes — another program reserving or giving back a
+  strip — THE SYSTEM SHALL fit the window into it, also one the user dragged:
+  the window SHALL have the size it was given (at start, by the user from its
+  frame, or by auto-fit), made smaller only where the work area is smaller,
+  and SHALL stand next to the bar, or where the user dragged it, kept inside
+  the work area; WHEN the room comes back it SHALL get that size and place
+  back. Changing one side from the frame while it is smaller leaves the other
+  side's given size as it was. *(Amended 2026-10-11:
   the window only followed edge/rectangle changes, so switching the taskbar
-  between centered and left-aligned moved the bar but left the window behind.)*
+  between centered and left-aligned moved the bar but left the window behind.
+  Amended 2026-12-16: beside SimonSays Gaze's docked keyboard, a 414 px strip,
+  the 696 px window kept its lower 78 px under the strip, as only a move of
+  the bar or the taskbar placed it again; Windows itself had moved it up but
+  not made it shorter.)*
 
 - **TBR-F31 [Done]** THE input flyout (settings.spec.md SET-F62) SHALL open
   outside the taskbar, so the bar and `Play` stay visible, inside the work
@@ -427,7 +439,8 @@ static bool RegistryManager::SetWidgetsHintShown();
 - **Another program reserves space beside the taskbar** (an app bar on the same
   edge) → the bar keeps the taskbar's size and place (TBR-F01); the input
   flyout, placed inside the work area, opens beyond the other program's strip
-  (TBR-F31).
+  (TBR-F31); the category window is made to fit the room left, and gets its
+  size and place back when the strip goes (TBR-F30).
 - **Taskbar not found / not readable** → laid out as a 48 px bottom taskbar
   (TBR-F01); the next successful read relays it out.
 - **Start button not found** → treated as centered: the bar starts at the
@@ -525,6 +538,25 @@ static bool RegistryManager::SetWidgetsHintShown();
   strip came and went, it moved down to y 963 to 1032 and up again; the
   open category window moved from y 336–1032 to y 0–696, and back. Not
   tried by hand.)*
+- **AC-20 (TBR-F30, CAT-F41) [Pass]** While another program holds a strip
+  along the taskbar's edge that leaves less room than the category window's
+  height, the window fits above the strip, next to the bar, or where the user
+  dragged it; when the strip goes it has its size and place back; a side
+  changed from the frame meanwhile keeps its new size, the other gets its
+  size back; the size remembered at exit is the one it was given.
+  *(2026-12-16, scripted with the Debug build beside SimonSays Gaze's docked
+  keyboard, the 414 px strip leaving 618 px above it, 1920 × 1080 at 100 %,
+  remembered size on, auto-fit off, a remembered size of 424 × 696: the
+  window opened at (0, 336)–(424, 1032); docked, it was (0, 0)–(424, 618);
+  the strip gone, (0, 336)–(424, 1032) again; closed and opened while
+  docked, (0, 0)–(424, 618). Made 100 px wider from its frame while docked,
+  (0, 0)–(524, 618), then (0, 336)–(524, 1032) without the strip. Dragged to
+  (300, 200)–(724, 896), it was (300, 0)–(724, 618) beside the strip and back
+  at (300, 200)–(724, 896) after. Closed while the strip was there and the
+  window 618 px tall, SimonSays kept `424x696`. The drag and the frame
+  resize were made with the messages a drag sends the window
+  (`WM_ENTERSIZEMOVE`, the move, `WM_EXITSIZEMOVE`), not with the mouse.
+  Not tried by hand, nor with auto-fit on.)*
 
 AC-3–AC-7 verified manually by the developer on `Release\SimonSays.exe`,
 2026-10-07; AC-1 and AC-8–AC-15 on 2026-10-11 (AC-11 re-verified after the
@@ -541,7 +573,7 @@ pre-existing C4244 warnings in `CategoryWindow.cpp` / `utils.cpp`
 | Area | Status | Notes |
 |---|---|---|
 | Any-edge support + placement | ✅ Done | TBR-F01/F02; AC-1/AC-10/AC-11 verified 2026-10-11 |
-| Another program's strip on the taskbar's edge | ⚠️ Done* | TBR-F01, 2026-12-14; AC-19 Pass 2026-12-15 (scripted). The category window, 696 px tall at 100 %, is not made shorter, so beside a 414 px strip its lower 78 px stay under it |
+| Another program's strip on the taskbar's edge | ⚠️ Done* | TBR-F01, 2026-12-14; AC-19 Pass 2026-12-15 (scripted). The category window is fitted to the room left and given its size and place back (TBR-F30, 2026-12-16; AC-20 Pass, scripted). Not tried by hand |
 | Scaled displays | ✅ Done | TBR-N04; AC-18 verified at 200 % 2026-10-26 |
 | Dynamic width | ✅ Done | TBR-F20; AC-13 verified 2026-10-11 |
 | Regular / Thin tiers | ✅ Done | TBR-F21; AC-8/AC-9 verified 2026-10-11 |

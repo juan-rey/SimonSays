@@ -1472,6 +1472,7 @@ void MainWindow::RelayoutIfTaskbarChanged( bool force )
     return;
   const bool edgeChanged = taskbar.edge != m_taskbar.edge;
   const bool taskbarMoved = edgeChanged || !EqualRect( &taskbar.taskbar, &m_taskbar.taskbar );
+  const bool workChanged = !EqualRect( &taskbar.work, &m_taskbar.work );
   m_taskbar = taskbar;
 
   RECT oldBar = {};
@@ -1495,10 +1496,12 @@ void MainWindow::RelayoutIfTaskbarChanged( bool force )
   }
 
   // The category window follows the bar's position (alignment, room, edge) but
-  // not a change of width alone; a new edge re-places it even after a drag (TBR-F30).
+  // not a change of width alone; a new edge re-places it even after a drag. A
+  // new work area (another program's strip came or went) fits it again, also
+  // one the user dragged (TBR-F30).
   const bool barMoved = bar.left != oldBar.left || bar.top != oldBar.top;
-  if( m_categoryWindow && ( taskbarMoved || barMoved ) )
-    m_categoryWindow->PlaceNextToBar( edgeChanged );
+  if( m_categoryWindow && ( taskbarMoved || barMoved || workChanged ) )
+    m_categoryWindow->PlaceNextToBar( edgeChanged, workChanged );
 }
 
 bool MainWindow::CreateTaskbarControls()

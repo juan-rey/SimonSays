@@ -72,9 +72,11 @@ public:
   static LRESULT CALLBACK WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam );
   HWND GetHwnd() const { return m_hwnd; }
   // Moves the window next to the bar, away from the taskbar's edge, inside the
-  // work area (taskbar.spec.md TBR-F30). Keeps the window's size. Unless forced
-  // (the taskbar changed edge) a window the user dragged this session stays put.
-  void PlaceNextToBar( bool force );
+  // work area (taskbar.spec.md TBR-F30), at the size it was given, made smaller
+  // only where the work area is smaller. Unless forced (the taskbar changed
+  // edge) a window the user dragged this session stays put; when the work area
+  // changed (workChanged) it goes where it was dragged to, kept inside it.
+  void PlaceNextToBar( bool force, bool workChanged = false );
 
 private:
   void RefreshLayout();
@@ -152,7 +154,13 @@ private:
   bool m_autoResize = false;
   bool m_showContextMenu = true;  // CAT-F59, set from the quick access setting
   bool m_movedByUser = false;     // dragged this session: stop following the bar (TBR-F30)
+  POINT m_draggedTo = {};         // where it was dragged to, while m_movedByUser
   RECT m_sizeMoveStartRect = {};  // window rect at WM_ENTERSIZEMOVE
+  // The size the window was given: at start, by the user from its frame, or
+  // by auto-fit. It has this size wherever the work area allows; a smaller
+  // work area (another program's strip) makes it smaller only for a while
+  // (TBR-F30), and this is the size remembered (CAT-F41).
+  SIZE m_givenSize = {};
   bool m_rtlLayout = false;
   std::vector<Category> m_categories;
   std::vector<SSButton> m_categoryButtons;

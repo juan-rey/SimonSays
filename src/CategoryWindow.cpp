@@ -240,18 +240,12 @@ CategoryWindow::~CategoryWindow()
   if( m_rememberWindowSize )
   {
     RegistryManager::SaveZoomFactorToRegistry( m_zoom_factor );
-    if( m_hwnd )
-    {
-      // The normal (restored) size, not GetWindowRect: a window minimized
-      // from outside the app reports its minimized box, which would then be
-      // restored as a tiny window on the next start (CAT-F41).
-      WINDOWPLACEMENT wp = { sizeof( WINDOWPLACEMENT ) };
-      if( GetWindowPlacement( m_hwnd, &wp ) )
-      {
-        const RECT & rc = wp.rcNormalPosition;
-        RegistryManager::SaveCategoryWindowSizeToRegistry( rc.right - rc.left, rc.bottom - rc.top );
-      }
-    }
+    // The size the window was given, not the one it has (CAT-F41): a window
+    // minimized from outside the app reports its minimized box, and one made
+    // smaller for a smaller work area (TBR-F30) its smaller size; either
+    // would open that small on the next start.
+    if( m_hwnd && m_givenSize.cx > 0 && m_givenSize.cy > 0 )
+      RegistryManager::SaveCategoryWindowSizeToRegistry( m_givenSize.cx, m_givenSize.cy );
   }
 
   if( m_backgroundBrush )
@@ -345,6 +339,9 @@ bool CategoryWindow::Create( HINSTANCE hInstance )
     width = m_default_window_width;
     height = m_default_window_height;
   }
+  // The size it is given; where the work area is smaller it is made smaller
+  // only for as long (TBR-F30).
+  m_givenSize = { width, height };
   // A size saved on a larger screen or another taskbar edge must still fit.
   const RECT & work = m_mainWindow->GetTaskbar().work;
   width = min( width, (int) ( work.right - work.left ) );
@@ -422,18 +419,39 @@ POINT CategoryWindow::PositionNextToBar( int width, int height ) const
   return pos;
 }
 
-void CategoryWindow::PlaceNextToBar( bool force )
+void CategoryWindow::PlaceNextToBar( bool force, bool workChanged )
 {
   if( !m_hwnd ) return;
-  if( m_movedByUser && !force ) return;
-  m_movedByUser = false;
+  const bool keepDragged = m_movedByUser && !force;
+  if( keepDragged && !workChanged ) return;
+  m_movedByUser = keepDragged;
   // The normal (restored) rect, so a minimized window also comes back in the
   // right place; a tool window's placement is in screen coordinates.
   WINDOWPLACEMENT wp = { sizeof( WINDOWPLACEMENT ) };
   if( !GetWindowPlacement( m_hwnd, &wp ) ) return;
-  const int width = wp.rcNormalPosition.right - wp.rcNormalPosition.left;
-  const int height = wp.rcNormalPosition.bottom - wp.rcNormalPosition.top;
-  const POINT pos = PositionNextToBar( width, height );
+  int width = wp.rcNormalPosition.right - wp.rcNormalPosition.left;
+  int height = wp.rcNormalPosition.bottom - wp.rcNormalPosition.top;
+  // The size it was given, where the work area allows: another program's
+  // strip along the taskbar's edge makes the window smaller for as long as it
+  // is there, and the size comes back with the room (TBR-F30).
+  const RECT & work = m_mainWindow->GetTaskbar().work;
+  if( m_givenSize.cx > 0 && m_givenSize.cy > 0 )
+  {
+    width = m_givenSize.cx;
+    height = m_givenSize.cy;
+  }
+  width = min( width, (int) ( work.right - work.left ) );
+  height = min( height, (int) ( work.bottom - work.top ) );
+  POINT pos;
+  if( keepDragged )
+  {
+    pos.x = max( (int) work.left, min( (int) m_draggedTo.x, (int) work.right - width ) );
+    pos.y = max( (int) work.top, min( (int) m_draggedTo.y, (int) work.bottom - height ) );
+  }
+  else
+  {
+    pos = PositionNextToBar( width, height );
+  }
   if( IsIconic( m_hwnd ) )
   {
     SetRect( &wp.rcNormalPosition, pos.x, pos.y, pos.x + width, pos.y + height );
@@ -441,7 +459,7 @@ void CategoryWindow::PlaceNextToBar( bool force )
   }
   else
   {
-    SetWindowPos( m_hwnd, NULL, pos.x, pos.y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE );
+    SetWindowPos( m_hwnd, NULL, pos.x, pos.y, width, height, SWP_NOZORDER | SWP_NOACTIVATE );
   }
 }
 
@@ -860,6 +878,8 @@ void CategoryWindow::AutoResizeWindow()
     int additional_category_rows = min( CEILING_DIV( (int) m_categories.size(), m_categories_per_row + additional_columns ) - CEILING_DIV( (int) m_categories.size(), m_categories_per_row ), 0 );
     new_height = min( necessary_height + ( additional_rows * ( real_phrase_button_height() + real_phrase_button_margin() ) ) + ( additional_category_rows * ( real_category_button_height() + real_category_button_margin() ) ), max_allowed_height );
   }
+  // Auto-fit gives the window its size (TBR-F30), also when it already has it.
+  m_givenSize = { new_width, new_height };
   if( current_width != new_width || current_height != new_height )
   {
     // Keep the edge that faces the taskbar in place (CAT-F43, taskbar.spec.md
@@ -1035,11 +1055,24 @@ LRESULT CALLBACK CategoryWindow::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam
         // Resizing from the frame changes the size, so it does not count.
         RECT rc;
         const RECT & start = pThis->m_sizeMoveStartRect;
-        if( GetWindowRect( hwnd, &rc ) &&
-          ( rc.left != start.left || rc.top != start.top ) &&
-          rc.right - rc.left == start.right - start.left && rc.bottom - rc.top == start.bottom - start.top )
+        if( GetWindowRect( hwnd, &rc ) )
         {
-          pThis->m_movedByUser = true;
+          const int width = rc.right - rc.left;
+          const int height = rc.bottom - rc.top;
+          const bool widthChanged = width != start.right - start.left;
+          const bool heightChanged = height != start.bottom - start.top;
+          if( ( rc.left != start.left || rc.top != start.top ) && !widthChanged && !heightChanged )
+            pThis->m_movedByUser = true;
+          // Resizing from the frame gives the window its size; a side left as
+          // it was keeps the size given before, so a window made shorter for
+          // a smaller work area still gets its height back when only its
+          // width was changed (TBR-F30).
+          if( widthChanged )
+            pThis->m_givenSize.cx = width;
+          if( heightChanged )
+            pThis->m_givenSize.cy = height;
+          if( pThis->m_movedByUser )
+            pThis->m_draggedTo = { rc.left, rc.top };
         }
         break;
       }
