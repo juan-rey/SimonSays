@@ -1115,11 +1115,16 @@ N/A — the control has no diagnostic dump of its own. (HID/gaze diagnostics liv
   fires once, held 2 s typed nothing (Windows' right click, unchanged; the
   mouse types b on release), and a pen tap with its barrel button held
   typed nothing. The mouse gave the same results as before the change.)*
-- **AC-39 (BTN-F75) [Pending]** A converted button whose standard text holds
+- **AC-39 (BTN-F75) [Pass]** A converted button whose standard text holds
   `&x` shows `x`, and one holding `&&` shows `&`: in Windows' colour dialog
   (Spanish) the labels read "Definir colores personalizados >>" and "Agregar
   a los colores personalizados", with no `&`. SimonSays' Settings, dwell
   window, Add/Edit and text preview show the same labels as before.
+  *(2026-12-17, scripted through SimonSays Gaze's colour dialog, x64 Debug:
+  the converted labels read as above, none with `&`, and so did the
+  picture; before the fix the picture showed "De&finir…" and "Agr&egar…".
+  SimonSays' own labels cannot change: neither `include/localized_strings.h`
+  nor the dialog resources hold an `&`.)*
 
 Build gate: Debug **and** Release Win32 compile clean (apart from pre-existing
 warnings noted project-wide).
