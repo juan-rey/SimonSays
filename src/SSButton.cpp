@@ -931,6 +931,25 @@ namespace
     }
     return DefSubclassProc( hDlg, msg, wParam, lParam );
   }
+
+  // A standard button's "&" marks its underlined shortcut letter and "&&" is a
+  // literal "&"; SSButton draws text as written (DT_NOPREFIX, so a "&" key
+  // shows), so the copy drops the markers: Windows' own dialogs use them.
+  void RemoveShortcutMarkers( wchar_t * text )
+  {
+    wchar_t * out = text;
+    for( const wchar_t * in = text; *in; ++in )
+    {
+      if( *in == L'&' )
+      {
+        if( in[1] != L'&' )
+          continue;  // a marker: drop it
+        ++in;        // "&&": keep one
+      }
+      *out++ = *in;
+    }
+    *out = L'\0';
+  }
 }
 
 void SSButton::ConvertDialogPushButtons( HWND hDlg )
@@ -974,6 +993,7 @@ void SSButton::ConvertDialogPushButtons( HWND hDlg )
 
     wchar_t text[SSBUTTON_MAX_TEXT_LENGTH] = {};
     GetWindowTextW( old, text, ARRAYSIZE( text ) );
+    RemoveShortcutMarkers( text ); // the label as the standard button showed it
     HFONT font = (HFONT) SendMessage( old, WM_GETFONT, 0, 0 );
 
     DWORD newStyle = WS_CHILD | BS_CENTER | BS_VCENTER;

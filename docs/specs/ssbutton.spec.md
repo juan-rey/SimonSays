@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | BTN-SPEC |
-| **Status** | Active — reverse-engineered from shipping source (v0.7); smart text layout + centered icon option added 2026-07-10; PNG/JPG icon support added 2026-07-11; label length clamped (BTN-F46) 2026-09-25; paste chords forwarded (BTN-F71) 2026-10-09; display text (BTN-F47) 2026-10-11; top/bottom icon auto-size capped by the label line (BTN-F30) 2026-10-16; gaze hover (BTN-F66) 2026-10-24; resting-cursor guard for armed dialog buttons (BTN-F75) 2026-11-02; per-button dwell repeat, second stage and dwell time added 2026-11-16 (BTN-F82); icon kept `iconPadding` inside the border (BTN-F30) 2026-11-19; subclass hooks (BTN-F83) and the `SSCheckbox` checkbox (BTN-F84 to BTN-F88) 2026-11-22; the `SSRadioButton` radio button (BTN-F89 to BTN-F93) 2026-11-22; a framed look with `BS_PUSHLIKE` (BTN-F94) 2026-11-22; a dwell kept within the tolerance radius around the button (BTN-F63) 2026-11-25; that margin has its own value, no longer the tolerance radius (BTN-F63) 2026-11-27; a move carries the dwell state (BTN-F03) 2026-11-27; a click that leaves activation and focus alone (BTN-F95) 2026-12-05; a finger or pen held on a repeat or second-stage button as the left mouse button (BTN-F96) 2026-12-09 |
-| **Version** | 1.21 (2026-12-09) |
+| **Status** | Active — reverse-engineered from shipping source (v0.7); smart text layout + centered icon option added 2026-07-10; PNG/JPG icon support added 2026-07-11; label length clamped (BTN-F46) 2026-09-25; paste chords forwarded (BTN-F71) 2026-10-09; display text (BTN-F47) 2026-10-11; top/bottom icon auto-size capped by the label line (BTN-F30) 2026-10-16; gaze hover (BTN-F66) 2026-10-24; resting-cursor guard for armed dialog buttons (BTN-F75) 2026-11-02; per-button dwell repeat, second stage and dwell time added 2026-11-16 (BTN-F82); icon kept `iconPadding` inside the border (BTN-F30) 2026-11-19; subclass hooks (BTN-F83) and the `SSCheckbox` checkbox (BTN-F84 to BTN-F88) 2026-11-22; the `SSRadioButton` radio button (BTN-F89 to BTN-F93) 2026-11-22; a framed look with `BS_PUSHLIKE` (BTN-F94) 2026-11-22; a dwell kept within the tolerance radius around the button (BTN-F63) 2026-11-25; that margin has its own value, no longer the tolerance radius (BTN-F63) 2026-11-27; a move carries the dwell state (BTN-F03) 2026-11-27; a click that leaves activation and focus alone (BTN-F95) 2026-12-05; a finger or pen held on a repeat or second-stage button as the left mouse button (BTN-F96) 2026-12-09; a converted dialog button's label without Windows' shortcut markers (BTN-F75) 2026-12-17 |
+| **Version** | 1.22 (2026-12-17) |
 | **REQ prefix** | `BTN-F##` (functional), `BTN-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`include/SSButton.h`](../../include/SSButton.h), [`src/SSButton.cpp`](../../src/SSButton.cpp) |
@@ -465,6 +465,12 @@ correctness depends on an environment assumption.
   Hosts call it first in `WM_INITDIALOG` (before attaching tooltips or
   keeping `GetDlgItem` handles): Settings (SET-F19), the dwell window
   (REQ-F105), Add/Edit and text preview (CAT-F61). *(Added 2026-10-31.)*
+  The text SHALL be the label the standard button showed: a single `&`
+  (Windows' marker for the underlined shortcut letter) is dropped and `&&`
+  becomes `&`, because an SSButton draws its text as written (a keyboard's
+  `&` key must show). Windows' own dialogs use these markers, as in the
+  colour dialog SimonSays Gaze converts; SimonSays' own dialog buttons have
+  none. *(Added 2026-12-17.)*
 
 ### 6.9 Gaze dwell-click hosting (owned by DWELL-SPEC)
 
@@ -1109,6 +1115,11 @@ N/A — the control has no diagnostic dump of its own. (HID/gaze diagnostics liv
   fires once, held 2 s typed nothing (Windows' right click, unchanged; the
   mouse types b on release), and a pen tap with its barrel button held
   typed nothing. The mouse gave the same results as before the change.)*
+- **AC-39 (BTN-F75) [Pending]** A converted button whose standard text holds
+  `&x` shows `x`, and one holding `&&` shows `&`: in Windows' colour dialog
+  (Spanish) the labels read "Definir colores personalizados >>" and "Agregar
+  a los colores personalizados", with no `&`. SimonSays' Settings, dwell
+  window, Add/Edit and text preview show the same labels as before.
 
 Build gate: Debug **and** Release Win32 compile clean (apart from pre-existing
 warnings noted project-wide).
