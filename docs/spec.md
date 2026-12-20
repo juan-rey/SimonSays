@@ -6,14 +6,14 @@
 | **Status** | Active (index) — module sub-specs at varying maturity (see §5) |
 | **Version** | 0.1 (skeleton) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
-| **Agent guide** | [`AGENT.md`](../AGENT.md) |
+| **Agent guide** | [`AGENTS.md`](../AGENTS.md) |
 
 > This is the **entry point** for Spec-Driven Development in this repository. It
 > describes the product at a high level, defines the conventions every sub-spec
 > must follow, and indexes the per-module sub-specs in [`docs/specs/`](specs/).
 >
 > For *how to work* with these specs as an AI agent or contributor, read
-> [`AGENT.md`](../AGENT.md) first.
+> [`AGENTS.md`](../AGENTS.md) first.
 
 ---
 
@@ -159,7 +159,7 @@ MSBuild SimonSays.vcxproj /p:Configuration={Debug|Release} /p:Platform=Win32
 ```
 
 Verify against `Release\SimonSays.exe`. Register new files in
-`SimonSays.vcxproj(.filters)`. (See [`AGENT.md`](../AGENT.md) §5.)
+`SimonSays.vcxproj(.filters)`. (See [`AGENTS.md`](../AGENTS.md) §5.)
 
 ### 2.8 Table of contents
 
@@ -167,10 +167,11 @@ Every spec file — this master `spec.md` and each sub-spec under
 [`docs/specs/`](specs/) — MUST include a **Table of contents**: a `## Contents`
 section placed immediately after the header metadata block (before the first
 content section), listing the file's top-level (`##`) sections as
-intra-document links. [`AGENT.md`](../AGENT.md) carries one too. Use
-GitHub-style anchors (lowercase; punctuation removed; spaces → hyphens — so
-`## 6. Requirements (EARS)` links to `#6-requirements-ears`). Keep the TOC in
-sync whenever a top-level section is added, removed, or renamed.
+intra-document links. [`AGENTS.md`](../AGENTS.md) has none, as it is read
+whole. Use GitHub-style anchors (lowercase; punctuation removed; spaces →
+hyphens — so `## 6. Requirements (EARS)` links to `#6-requirements-ears`).
+Keep the TOC in sync whenever a top-level section is added, removed, or
+renamed.
 
 ---
 

@@ -25,10 +25,10 @@
 - [9. Data model & persistence](#9-data-model--persistence)
 - [10. Key interfaces](#10-key-interfaces)
 - [11. UI specification](#11-ui-specification)
-- [12. Configuration & tuning constants](#12-configuration--tuning-constants)
+- [12. Configuration & tuning constants](#12-configuration--tuning-constants-single-source-of-each)
 - [13. Diagnostics](#13-diagnostics)
 - [14. Edge cases & error handling](#14-edge-cases--error-handling)
-- [15. Acceptance criteria](#15-acceptance-criteria)
+- [15. Acceptance criteria](#15-acceptance-criteria-testable)
 - [16. Implementation status matrix](#16-implementation-status-matrix)
 - [17. Known limitations](#17-known-limitations)
 - [18. Future work](#18-future-work)
@@ -39,15 +39,14 @@
 
 ## 0. How to use this spec
 
-See [`AGENT.md`](../../AGENT.md) and [`docs/spec.md`](../spec.md) §2 for shared
+See [`AGENTS.md`](../../AGENTS.md) and [`docs/spec.md`](../spec.md) §2 for shared
 conventions. This file is the source of truth for the **Categories window and
 category/phrase management**, including the `##` icon prefix and `::` inline-audio
 suffix authoring conventions. Reference format: [`docs/specs/dwell.spec.md`](dwell.spec.md).
 
-This spec was authored **from the existing code**, so per the working agreement
-the code is authoritative for current behavior (rule 7): if a fact here drifts
-from [`src/CategoryWindow.cpp`](../../src/CategoryWindow.cpp), fix the spec and
-flag it.
+This spec was written **from the existing code**. Correct a fact here that no
+longer matches [`src/CategoryWindow.cpp`](../../src/CategoryWindow.cpp); where a
+requirement and the code differ, follow [`AGENTS.md`](../../AGENTS.md) §4.
 
 > Scope reminder: browsing, creating, editing, deleting, and ordering categories
 > and phrases; icon specification (`##`); audio-file suffix (`::`); the
@@ -1117,7 +1116,7 @@ Build gate: Debug **and** Release Win32 compile clean.
 
 ## 20. Build & run
 
-See [`docs/spec.md`](../spec.md) §2.7 / [`AGENT.md`](../../AGENT.md) §5.
+See [`docs/spec.md`](../spec.md) §2.7 / [`AGENTS.md`](../../AGENTS.md) §5.
 
 ---
 

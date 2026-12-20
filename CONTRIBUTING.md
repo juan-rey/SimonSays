@@ -1,6 +1,6 @@
 # Contributing to SimonSays
 
-Thanks for helping improve SimonSays! This guide explains how to propose changes and keep the project healthy.
+Thanks for helping improve SimonSays! This guide explains how to propose changes and keep the project healthy. The specs in [`docs/spec.md`](docs/spec.md) say what the app must do, and [`AGENTS.md`](AGENTS.md) how a change is planned, built, tested and written down, whoever makes it.
 
 ## Ways to contribute
 - Report bugs and usability issues.
@@ -9,7 +9,7 @@ Thanks for helping improve SimonSays! This guide explains how to propose changes
 - Propose new features through a focused design discussion first.
 
 ## Development setup
-1. Use Visual Studio 2022 (or newer) with the Desktop development with C++ workload.
+1. Use Visual Studio 2026 (the projects need its v145 toolset) with the Desktop development with C++ workload.
 2. Ensure the Windows 10/11 SDK is installed.
 3. Clone the repo and open the solution: `SimonSays.sln`.
 4. Build the **Release** or **Debug** configuration for **Win32** — the default
@@ -45,4 +45,4 @@ Thanks for helping improve SimonSays! This guide explains how to propose changes
 - Do not disclose potential vulnerabilities publicly; email the maintainer or open a private security report if available.
 
 ## License
-By contributing, you agree that your contributions will be licensed under the project�s existing license (OSL-3.0).
+By contributing, you agree that your contributions will be licensed under the project's existing license (OSL-3.0).

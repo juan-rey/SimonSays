@@ -25,10 +25,10 @@
 - [9. Data model & persistence](#9-data-model--persistence)
 - [10. Key interfaces](#10-key-interfaces)
 - [11. UI specification](#11-ui-specification)
-- [12. Configuration & tuning constants](#12-configuration--tuning-constants)
+- [12. Configuration & tuning constants](#12-configuration--tuning-constants-single-source-of-each)
 - [13. Diagnostics](#13-diagnostics)
 - [14. Edge cases & error handling](#14-edge-cases--error-handling)
-- [15. Acceptance criteria](#15-acceptance-criteria)
+- [15. Acceptance criteria](#15-acceptance-criteria-testable)
 - [16. Implementation status matrix](#16-implementation-status-matrix)
 - [17. Known limitations](#17-known-limitations)
 - [18. Future work](#18-future-work)
@@ -39,14 +39,14 @@
 
 ## 0. How to use this spec
 
-See [`AGENT.md`](../../AGENT.md) and [`docs/spec.md`](../spec.md) §2 for shared
+See [`AGENTS.md`](../../AGENTS.md) and [`docs/spec.md`](../spec.md) §2 for shared
 conventions. This file is the source of truth for **importing and exporting
 categories/phrases**, the `.ssc` (plain) and `.ssz` (bundle) file formats, and
 the file-association import path. Reference format: [`docs/specs/dwell.spec.md`](dwell.spec.md).
 
-This spec was authored **from the existing code**, so per the working agreement
-the code is authoritative for current behavior (rule 7): if a fact here drifts
-from [`src/utils.cpp`](../../src/utils.cpp), fix the spec and flag it.
+This spec was written **from the existing code**. Correct a fact here that no
+longer matches [`src/utils.cpp`](../../src/utils.cpp); where a
+requirement and the code differ, follow [`AGENTS.md`](../../AGENTS.md) §4.
 
 > **Companion reference guide (must stay in sync).** An integrator-facing
 > reference for the on-disk formats lives at
@@ -313,7 +313,7 @@ implemented in the current source and tagged **[Done]** accordingly.
 - **PORT-N04 [Done]** WHEN the `.ssc`/`.ssz` format, bundling rules, or resource
   reconciliation change THE format reference guide
   [`docs/guides/ssc-ssz-format-reference.md`](../guides/ssc-ssz-format-reference.md)
-  SHALL be updated in the **same change** (AGENT.md rule 2), AND the vendored
+  SHALL be updated in the **same change** (AGENTS.md rule 2), AND the vendored
   copies in the downstream consumers listed in the guide's header (e.g. the
   `simonsays-web` repository) SHALL be refreshed or the change flagged to them.
   The guide is integrator-facing and licensed CC BY 4.0 so consumers may carry
@@ -341,7 +341,7 @@ implemented in the current source and tagged **[Done]** accordingly.
   otherwise manage files inside the boards folder in this version.
   *(Amended 2026-10-06 for PORT-F41.)*
 
-  > *Resolution (2026-09-20, [`AGENT.md`](../../AGENT.md) §4):* the quick access
+  > *Resolution (2026-09-20, [`AGENTS.md`](../../AGENTS.md) §4):* the quick access
   > button shipped passing `GetBoardsFolder()` into `ImportCategories`, which the
   > previous unqualified "SHALL NOT default there" forbade. The code is
   > authoritative for what the app does; the requirement is narrowed to the entry
@@ -823,7 +823,7 @@ PORT-F14, 2026-10-10 for PORT-F13/F15; `x64` Release also compiles).
 
 ## 20. Build & run
 
-See [`docs/spec.md`](../spec.md) §2.7 / [`AGENT.md`](../../AGENT.md) §5.
+See [`docs/spec.md`](../spec.md) §2.7 / [`AGENTS.md`](../../AGENTS.md) §5.
 
 ---
 

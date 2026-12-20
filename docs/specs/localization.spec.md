@@ -25,10 +25,10 @@
 - [9. Data model & persistence](#9-data-model--persistence)
 - [10. Key interfaces](#10-key-interfaces)
 - [11. UI specification](#11-ui-specification)
-- [12. Configuration & tuning constants](#12-configuration--tuning-constants)
+- [12. Configuration & tuning constants](#12-configuration--tuning-constants-single-source-of-each)
 - [13. Diagnostics](#13-diagnostics)
 - [14. Edge cases & error handling](#14-edge-cases--error-handling)
-- [15. Acceptance criteria](#15-acceptance-criteria)
+- [15. Acceptance criteria](#15-acceptance-criteria-testable)
 - [16. Implementation status matrix](#16-implementation-status-matrix)
 - [17. Known limitations](#17-known-limitations)
 - [18. Future work](#18-future-work)
@@ -39,15 +39,15 @@
 
 ## 0. How to use this spec
 
-See [`AGENT.md`](../../AGENT.md) and [`docs/spec.md`](../spec.md) §2 for shared
+See [`AGENTS.md`](../../AGENTS.md) and [`docs/spec.md`](../spec.md) §2 for shared
 conventions. This file is the **cross-cutting** source of truth for **UI string
 localization**: the string table + lookup with English fallback, the supported
 language set, RTL handling, and the localized help. Reference format:
 [`docs/specs/dwell.spec.md`](dwell.spec.md).
 
-This spec was authored **from the existing code**, so per the working agreement
-the code is authoritative for current behavior (rule 7): if a fact here drifts
-from [`src/utils.cpp`](../../src/utils.cpp), fix the spec and flag it.
+This spec was written **from the existing code**. Correct a fact here that no
+longer matches [`src/utils.cpp`](../../src/utils.cpp); where a
+requirement and the code differ, follow [`AGENTS.md`](../../AGENTS.md) §4.
 
 > Scope reminder: the `GetLocalizedString` mechanism, `SUPPORTED_LANGUAGES`,
 > English fallback, RTL message-box/window handling, and the localized help
@@ -57,7 +57,7 @@ from [`src/utils.cpp`](../../src/utils.cpp), fix the spec and flag it.
 > of controls is applied by the hosts ([`ssbutton.spec.md`](ssbutton.spec.md)
 > BTN-F72, [`categories-phrases.spec.md`](categories-phrases.spec.md)); the
 > **language-selection UI** is in [`settings.spec.md`](settings.spec.md); the
-> **help-edit workflow** is in [`AGENT.md`](../../AGENT.md) §7 + `HELP.md`.
+> **help-edit workflow** is in [`AGENTS.md`](../../AGENTS.md) §7 + `HELP.md`.
 
 ---
 
@@ -304,7 +304,7 @@ resolve to Portuguese), defaulting to English when unmatched.
 `SimonSays_<Help>_(<native name>).html` and writes that file name into the
 matching language table as `HELP_CONTENT_FILE_NAME_ID`. The pages ship in
 `<exe dir>\help\`; `F1` shell-opens one. Editing help = edit the `.md`, run
-the script, rebuild, ship the pages (see [`AGENT.md`](../../AGENT.md) §7).
+the script, rebuild, ship the pages (see [`AGENTS.md`](../../AGENTS.md) §7).
 
 While building, the script embeds screenshots (LOC-F43) and checks every page
 (LOC-F44): in-page anchors must resolve, since translated headings get their own
@@ -517,7 +517,7 @@ authoring pass).
 
 ## 20. Build & run
 
-See [`docs/spec.md`](../spec.md) §2.7 / [`AGENT.md`](../../AGENT.md) §5.
+See [`docs/spec.md`](../spec.md) §2.7 / [`AGENTS.md`](../../AGENTS.md) §5.
 
 ---
 

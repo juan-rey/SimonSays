@@ -61,8 +61,9 @@ Working agreement:
    concrete providers or the detector.
 5. Match existing code style (brace, indent, naming) and the localization,
    registry, and dialog conventions in **§7.4 / §9 / §11**.
-6. If a fact here conflicts with the code, the code wins — fix the spec and flag
-   it. Confirm device-specific facts (§Appendix A) against real hardware.
+6. Correct a fact here that no longer matches the code; where a requirement and
+   the code differ, follow [`AGENTS.md`](../../AGENTS.md) §4. Confirm
+   device-specific facts (§Appendix A) against real hardware.
 
 ---
 
@@ -396,7 +397,7 @@ force one.
   THE timer id backing this refresh SHALL be unique among the main window's
   timers (§12).
 
-  > *Defect and resolution (2026-09-21, [`AGENT.md`](../../AGENT.md) §4).*
+  > *Defect and resolution (2026-09-21, [`AGENTS.md`](../../AGENTS.md) §4).*
   > `TIMER_DWELL_DETECT` and `FAST_TIMER_CHECK_ZORDER` were **both defined as
   > `2`** in `src/MainWindow.cpp`, and the `WM_TIMER` handler dispatched with
   > an `if / else if` chain that tested the z-order ids first. Three

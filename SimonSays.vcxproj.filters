@@ -245,7 +245,7 @@
     <None Include="docs\specs\dwell.spec.md">
       <Filter>Other files\Spec files</Filter>
     </None>
-    <None Include="AGENT.md">
+    <None Include="AGENTS.md">
       <Filter>Other files</Filter>
     </None>
     <None Include="ChangeLog">

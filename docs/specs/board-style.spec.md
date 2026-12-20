@@ -39,7 +39,7 @@
 
 ## 0. How to use this spec
 
-See [`AGENT.md`](../../AGENT.md) and [`docs/spec.md`](../spec.md) §2 for the shared
+See [`AGENTS.md`](../../AGENTS.md) and [`docs/spec.md`](../spec.md) §2 for the shared
 working agreement, EARS phrasing, ID scheme, status tags, and acceptance-criteria
 / status-matrix formats. This file is the source of truth for the **style
 cascade of the category window**: the board-level (`$$board`) and per-category
@@ -390,7 +390,7 @@ acceptance criteria **[Pass]**.
 - **STY-N02 [Done]** WHEN the board-style syntax, property set, value forms,
   cascade, reserved tokens, or storage change THE board-style reference guide
   [`docs/guides/board-style-reference.md`](../guides/board-style-reference.md)
-  SHALL be updated in the **same change** (AGENT.md rule 2), AND the vendored
+  SHALL be updated in the **same change** (AGENTS.md rule 2), AND the vendored
   copies in the downstream consumers listed in the guide's header (e.g. the
   `simonsays-web` repository) SHALL be refreshed or the change flagged to them.
   The guide is audience-facing (advanced users / integrators) and is licensed
@@ -674,7 +674,7 @@ warnings noted project-wide).
 
 ## 20. Build & run
 
-See [`docs/spec.md`](../spec.md) §2.7 / [`AGENT.md`](../../AGENT.md) §5.
+See [`docs/spec.md`](../spec.md) §2.7 / [`AGENTS.md`](../../AGENTS.md) §5.
 
 ---
 

@@ -39,15 +39,15 @@
 
 ## 0. How to use this spec
 
-See [`AGENT.md`](../../AGENT.md) and [`docs/spec.md`](../spec.md) §2 for the shared
+See [`AGENTS.md`](../../AGENTS.md) and [`docs/spec.md`](../spec.md) §2 for the shared
 working agreement, EARS phrasing, ID scheme, status tags, and acceptance-criteria
 / status-matrix formats. This file is the source of truth for the **`SSButton`
 owner-drawn custom button control** — the reusable widget every clickable surface
 in SimonSays is built from. Reference format: [`docs/specs/dwell.spec.md`](dwell.spec.md).
 
-This spec was authored **from the existing code**, so per the working agreement
-the code is authoritative for current behavior (rule 7): if a fact here drifts
-from [`src/SSButton.cpp`](../../src/SSButton.cpp), fix the spec and flag it.
+This spec was written **from the existing code**. Correct a fact here that no
+longer matches [`src/SSButton.cpp`](../../src/SSButton.cpp); where a
+requirement and the code differ, follow [`AGENTS.md`](../../AGENTS.md) §4.
 
 > **Boundary with DWELL-SPEC.** `SSButton` *hosts* the gaze dwell-click feature,
 > but the dwell-click behavior, timing, mode resolution, and detection are owned

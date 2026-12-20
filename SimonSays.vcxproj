@@ -242,7 +242,7 @@
     <Image Include="resources\simonsays.ico" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="AGENT.md" />
+    <None Include="AGENTS.md" />
     <None Include="ChangeLog" />
     <None Include="CONTRIBUTING.md" />
     <None Include="docs\help\HELP_ar.md" />
