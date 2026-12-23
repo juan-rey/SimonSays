@@ -1,6 +1,7 @@
 /*
-   SimonSaysGaze64 main.cpp (built as SSGazeHelper64.exe): 64-bit Tobii Stream Engine host for the 32-bit
-   SimonSays app (dwell.spec.md REQ-F96–F100).
+   SSGazeHelper main.cpp: Tobii Stream Engine host for a SimonSays app of the
+   other architecture (dwell.spec.md REQ-F96–F100), built as SSGazeHelper64.exe
+   (x64) and SSGazeHelper32.exe (Win32).
 
    Copyright 2026 Juan Rey Saura
 

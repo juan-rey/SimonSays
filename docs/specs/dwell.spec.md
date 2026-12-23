@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | DWELL-SPEC |
-| **Status** | Active — Phases A–D + Stream Engine provider implemented; HID gaze verified on Irisbond Hiru; Tobii direct gaze verified on 4C + PCEye5; REQ-F80 dump location moved under a debug\ subfolder 2026-07-29; Stream Engine licensing basis recorded and pinned by REQ-N08; **the Auto detector's timer was dead until 2026-09-21 (see REQ-F24) — every Auto decision path is implemented but has never executed in the field**; 2026-10-18: a switched-off Tobii tracker resolves Auto to Off (REQ-F29/F94, AC-20 Pass); 2026-10-19: "move away to re-arm" after dwell activations (REQ-F95, AC-21 Pass); 2026-10-22: 64-bit gaze helper for the Eye Tracker 5's 64-bit-only engine (REQ-F96–F101, §6.11) — gaze dwell, tracking off/on and vendor coexistence verified on the ET5 (AC-23–AC-26 Pass), 4C regression pending (AC-27); licensing basis re-checked against Tobii EULA v3.0 (§18); diagnostic report no longer written at startup — on demand from the dwell window's button (REQ-F80 amended, REQ-F102); 2026-10-23: Tobii background services alone no longer turn on cursor dwell in Auto (REQ-F28/F31 amended, AC-35–AC-37 Pass); 2026-10-24: gaze hover highlight (REQ-F103, AC-39/40 Pass); lock-on delay before the progress starts (REQ-F104, partly verified); 2026-10-25: "HID eye tracker" option available for Tobii trackers and gaze-only (REQ-F63 amended, §8.3); release builds always include the helper and the installer verifies it (REQ-N10/N11, AC-47–AC-49); 2026-11-04: Auto presence-only → cursor dwell verified with the Irisbond Hiru in mouse mode (AC-13 Pass), so every Auto outcome has now run in the field; **per-button dwell behaviours for other hosts added 2026-11-16 (REQ-F106 to REQ-F108): repeat while held, second stage, own dwell time; no SimonSays button uses them**; **2026-11-17: the dwell window can be hosted by another application (REQ-F109): host-neutral entry point, dialog helpers in `SSDialogUtils`, template in `SSDwellDialog.rc`; SimonSays unchanged (AC-55 Pass, 2026-11-18)**; **2026-11-18: the 64-bit helper is named `SSGazeHelper64.exe` (was `SimonSaysGaze64.exe`), REQ-F97; version 0.7.1**; **2026-11-22: the mode choices can be chosen by dwell, except Off (REQ-F110)**; **2026-11-24: a dwell goes on anywhere on the button and survives a short time off it (*LeaveGrace*, 150 ms, registry only); a fire ends every other dwell; the tolerance radius is only the move-away distance (REQ-F12, REQ-F15, REQ-F111, from SimonSays Gaze's SPK-12)**; **2026-11-25: within the tolerance radius around a button a dwell goes on as if on it, unless the point is on another button; time away from the button pauses the dwell instead of running on (REQ-F12, REQ-F15); default tolerance radius 25 px (was 35)**; **2026-11-27: the margin has its own value, `Dwell Margin Px` (default 10 px after gaze trials, registry only), and the tolerance radius is again only the move-away distance, default 35 px (REQ-F15, REQ-F67; AC-63–AC-65 Pass in cursor dwell, scripted; AC-63 and AC-64 by gaze Pass at 10 px)**; **2026-12-06: the diagnostic report reads no input report and holds no gaze (REQ-F80 amended, AC-66); a host can leave it out of its build (REQ-F112, for SimonSays Gaze)**; **2026-12-07: a live gaze check opened from the dwell window, to see on screen where a tracker's gaze lands with nothing kept: specified, then built the same day (REQ-F113; AC-68 to AC-70 Pass, AC-71 Pass in SimonSays)**; a finger or pen press on a repeat or second-stage button cancels a dwell as a mouse press does (REQ-F16, ssbutton.spec.md BTN-F96) 2026-12-09 |
-| **Version** | 1.30 (2026-12-09) |
+| **Status** | Active — Phases A–D + Stream Engine provider implemented; HID gaze verified on Irisbond Hiru; Tobii direct gaze verified on 4C + PCEye5; REQ-F80 dump location moved under a debug\ subfolder 2026-07-29; Stream Engine licensing basis recorded and pinned by REQ-N08; **the Auto detector's timer was dead until 2026-09-21 (see REQ-F24) — every Auto decision path is implemented but has never executed in the field**; 2026-10-18: a switched-off Tobii tracker resolves Auto to Off (REQ-F29/F94, AC-20 Pass); 2026-10-19: "move away to re-arm" after dwell activations (REQ-F95, AC-21 Pass); 2026-10-22: 64-bit gaze helper for the Eye Tracker 5's 64-bit-only engine (REQ-F96–F101, §6.11) — gaze dwell, tracking off/on and vendor coexistence verified on the ET5 (AC-23–AC-26 Pass), 4C regression pending (AC-27); licensing basis re-checked against Tobii EULA v3.0 (§18); diagnostic report no longer written at startup — on demand from the dwell window's button (REQ-F80 amended, REQ-F102); 2026-10-23: Tobii background services alone no longer turn on cursor dwell in Auto (REQ-F28/F31 amended, AC-35–AC-37 Pass); 2026-10-24: gaze hover highlight (REQ-F103, AC-39/40 Pass); lock-on delay before the progress starts (REQ-F104, partly verified); 2026-10-25: "HID eye tracker" option available for Tobii trackers and gaze-only (REQ-F63 amended, §8.3); release builds always include the helper and the installer verifies it (REQ-N10/N11, AC-47–AC-49); 2026-11-04: Auto presence-only → cursor dwell verified with the Irisbond Hiru in mouse mode (AC-13 Pass), so every Auto outcome has now run in the field; **per-button dwell behaviours for other hosts added 2026-11-16 (REQ-F106 to REQ-F108): repeat while held, second stage, own dwell time; no SimonSays button uses them**; **2026-11-17: the dwell window can be hosted by another application (REQ-F109): host-neutral entry point, dialog helpers in `SSDialogUtils`, template in `SSDwellDialog.rc`; SimonSays unchanged (AC-55 Pass, 2026-11-18)**; **2026-11-18: the 64-bit helper is named `SSGazeHelper64.exe` (was `SimonSaysGaze64.exe`), REQ-F97; version 0.7.1**; **2026-11-22: the mode choices can be chosen by dwell, except Off (REQ-F110)**; **2026-11-24: a dwell goes on anywhere on the button and survives a short time off it (*LeaveGrace*, 150 ms, registry only); a fire ends every other dwell; the tolerance radius is only the move-away distance (REQ-F12, REQ-F15, REQ-F111, from SimonSays Gaze's SPK-12)**; **2026-11-25: within the tolerance radius around a button a dwell goes on as if on it, unless the point is on another button; time away from the button pauses the dwell instead of running on (REQ-F12, REQ-F15); default tolerance radius 25 px (was 35)**; **2026-11-27: the margin has its own value, `Dwell Margin Px` (default 10 px after gaze trials, registry only), and the tolerance radius is again only the move-away distance, default 35 px (REQ-F15, REQ-F67; AC-63–AC-65 Pass in cursor dwell, scripted; AC-63 and AC-64 by gaze Pass at 10 px)**; **2026-12-06: the diagnostic report reads no input report and holds no gaze (REQ-F80 amended, AC-66); a host can leave it out of its build (REQ-F112, for SimonSays Gaze)**; **2026-12-07: a live gaze check opened from the dwell window, to see on screen where a tracker's gaze lands with nothing kept: specified, then built the same day (REQ-F113; AC-68 to AC-70 Pass, AC-71 Pass in SimonSays)**; a finger or pen press on a repeat or second-stage button cancels a dwell as a mouse press does (REQ-F16, ssbutton.spec.md BTN-F96) 2026-12-09; **2026-12-21: the helper's project is renamed `SSGazeHelper` (was `SimonSaysGaze64`), REQ-F97; AC-51 Pass by the command-line route** |
+| **Version** | 1.31 (2026-12-23) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 
 ---
@@ -812,12 +812,15 @@ single build covers both.*
   behaves as before. The x64 direction was field-checked on a 4C,
   2026-11-15: AC-50.)*
 - **REQ-F97 [Done]** THE helper SHALL be a separate project
-  (`SimonSaysGaze64.vcxproj`), built as x64 (`SSGazeHelper64.exe`) and as
+  (`SSGazeHelper.vcxproj`), built as x64 (`SSGazeHelper64.exe`) and as
   Win32 (`SSGazeHelper32.exe`) from the same sources *(Win32 added
   2026-11-14; it was x64-only. The x64 build was `SimonSaysGaze64.exe`, after
   the project, until 2026-11-18: renamed so it is not taken for SimonSays
-  Gaze, a separate program; the project keeps its name. Upgrading removes
-  the old file, since the installer removes the previous version; AC-57)*, with no window, console, tray icon or log file,
+  Gaze, a separate program; the project kept its name then. Upgrading removes
+  the old file, since the installer removes the previous version; AC-57.
+  2026-12-21: the project renamed too, from `SimonSaysGaze64`, so that its
+  name is not taken for SimonSays Gaze either and does not say 64 when it
+  builds both helpers)*, with no window, console, tray icon or log file,
   using the Windows SDK only (REQ-N02), statically linked CRT. It SHALL run the
   same engine code as the app (`SSStreamEngine.{h,cpp}`: DLL discovery, device
   open for Interactive Use, subscription, pump, reconnect), so the two routes
@@ -910,7 +913,7 @@ single build covers both.*
   *(Added 2026-10-21.)*
 - **REQ-N10 [Done]** Every build route SHALL produce the x64 gaze helper
   (`SSGazeHelper64.exe`) before it is needed: (1) in `SimonSays.sln` the
-  installer project depends on `SimonSays` and `SimonSaysGaze64`, and the
+  installer project depends on `SimonSays` and `SSGazeHelper`, and the
   solution's Win32 configurations map the helper to x64, so building the
   solution or the installer builds both first; (2) a command-line build of
   `SimonSays.vcxproj` for Win32 runs the `BuildGazeHelper` after-build target,
@@ -972,7 +975,7 @@ single build covers both.*
 | `include/TobiiGazeProvider.h` / `src/TobiiGazeProvider.cpp` | Tobii provider (wraps SSTobiiGaze) |
 | `include/SSStreamEngine.h` / `src/SSStreamEngine.cpp` | Shared Stream Engine session (DLL discovery, device, pump) — compiled into the app and the helper (REQ-F97) |
 | `include/SSGazeHelperProtocol.h` | Helper ↔ app shared record + sequence-counter read/write (REQ-F98) |
-| `SimonSaysGaze64/SimonSaysGaze64.vcxproj` / `SimonSaysGaze64/main.cpp` | Stream Engine host for the other architecture: x64 `SSGazeHelper64.exe`, Win32 `SSGazeHelper32.exe` (REQ-F96–F100) |
+| `SSGazeHelper/SSGazeHelper.vcxproj` / `SSGazeHelper/main.cpp` | Stream Engine host for the other architecture: x64 `SSGazeHelper64.exe`, Win32 `SSGazeHelper32.exe` (REQ-F96–F100) |
 | `include/SSDwellModeDetector.h` | Detector + `MouseMotionClassifier` (header-only) |
 | `include/SSDwellWindow.h` / `src/SSDwellWindow.cpp` | Dwell settings window + probes + the gaze check (REQ-F113); the host-neutral entry point and `SSDwellWindowHost` (REQ-F109) |
 | `src/SSDwellWindowSimonSays.cpp` | SimonSays' entry point (`Settings`) and its host: strings, RTL, accent colour (REQ-F109) |
@@ -1583,13 +1586,16 @@ appverif -disable * -for SimonSays.exe
   the developer confirmed gaze dwell works (AC-17). Not re-run: AC-20 (tracking
   off) on the 4C, and the no-Tobii machine.*
 - **AC-28 (REQ-N08, REQ-F98) [Pass — by inspection; re-check on every change
-  to `SSStreamEngine.cpp`, `SSTobiiGaze.cpp`, `SimonSaysGaze64/main.cpp`]**
+  to `SSStreamEngine.cpp`, `SSTobiiGaze.cpp`, `SSGazeHelper/main.cpp`]**
   The helper writes gaze only into `SSGazeHelperRecord`; neither the helper
   nor `SSStreamEngine.cpp` calls file, registry or socket APIs; the section,
   stop and wake objects are created with a null name; their handles are
   inheritable only during `LaunchHelper` and only through the explicit handle
   list. After a session, `%LocalAppData%\SimonSays\debug\` holds no
   Tobii-sourced gaze values (AC-19 re-checked for the extracted code).
+  *2026-12-21: `main.cpp` moved to `SSGazeHelper\` with only its header
+  comment changed; the code below it is identical, and it still makes no
+  file, registry, socket or network call and creates no kernel object.*
 - **AC-29 (REQ-F101) [Pass]** On the ET5 machine the dump's "Tobii Stream
   Engine" section lists `C:\Program Files\Tobii\Tobii EyeX\tobii_stream_engine.dll`
   as "other architecture (err=193)", the helper as usable, "Expected route:
@@ -1681,7 +1687,9 @@ appverif -disable * -for SimonSays.exe
   `MSBuild SimonSays.vcxproj /p:Configuration=Release /p:Platform=Win32`
   rebuilds it, x64. *(2026-10-25, as `SimonSaysGaze64.exe`. 2026-11-18, after
   the rename: the Win32 builds wrote `Debug\` and `Release\SSGazeHelper64.exe`,
-  x64.)*
+  x64. 2026-12-21, after the project rename: Pass, scripted, VS 18 MSBuild.
+  2026-12-23: Pass with `scripts/checks/check_helper_builds.ps1`, the same
+  MSBuild.)*
 - **AC-48 (REQ-N10/N11) [Pass]** With the helper deleted again,
   `devenv SimonSays.sln /Build "Release|Win32" /Project SimonSaysInstaller`
   builds the helper first, the pre-build check reports both exes, and the
@@ -1690,12 +1698,17 @@ appverif -disable * -for SimonSays.exe
   219 files in the MSI; one expected x64-in-x86 warning. To run again after
   the 2026-11-18 rename: the MSI must hold `SSGazeHelper64.exe`, version
   0.7.1, and not `SimonSaysGaze64.exe`. The developer, 2026-11-18: the MSI
-  builds and its checks pass.)*
+  builds and its checks pass. 2026-12-21, after the project rename: the
+  developer built it in Visual Studio; read by a script, the MSI (0.7.1, 237
+  files) holds both exes in `TARGETDIR` and no `SimonSaysGaze64.exe`.)*
 - **AC-49 (REQ-N11) [Pass]** The pre-build check passes on the real
   `Release\` folder and fails (exit 1, clear message) when the helper is
   missing or is an x86 file. *(2026-10-25, scripted on a scratch copy.
   2026-11-18, after the rename: passed on `Release\` with `SSGazeHelper64.exe`
-  (x64), and failed with exit 1 and a clear message with it moved away.)*
+  (x64), and failed with exit 1 and a clear message with it moved away.
+  2026-12-23, after the project rename: passed on `Release\` with
+  `scripts/checks/check_helper_builds.ps1`, and refused a missing and an x86
+  helper on a scratch copy, scripted.)*
 - **AC-50 (REQ-F96/F97, x64 app with a 32-bit engine) [Pass — core part]** On a
   machine whose only Stream Engine is 32-bit (4C with Tobii Core / EyeX),
   `x64\Release\SimonSays.exe` in gaze dwell starts `SSGazeHelper32.exe`,
@@ -1714,15 +1727,19 @@ appverif -disable * -for SimonSays.exe
   gaze; after Exit no helper process was left, and the Tobii processes were
   the same as before. Not checked: the 2 s figure, the diagnostic report's
   route line, and the tracker line of the dwell window.)*
-- **AC-51 (REQ-N10, x64) [Pending]** With `x64\Release\SSGazeHelper32.exe`
+- **AC-51 (REQ-N10, x64) [Pass]** With `x64\Release\SSGazeHelper32.exe`
   deleted, `MSBuild SimonSays.vcxproj /p:Configuration=Release /p:Platform=x64`
   rebuilds it as a 32-bit executable; the Win32 build still produces
-  `Release\SimonSaysGaze64.exe` as x64 (AC-47). *(2026-11-15, solution route
+  `Release\SSGazeHelper64.exe` as x64 (AC-47). *(2026-11-15, solution route
   only: the developer built Debug and Release, Win32 and x64, in Visual
   Studio, clean; the x64 configurations built `SSGazeHelper32.exe` (32-bit)
   into `x64\Debug\` and `x64\Release\` before the app, and the Win32
   configurations still built `SimonSaysGaze64.exe` as x64. The command-line
-  route was not run: the machine at hand has Build Tools without ATL.)*
+  route was not run: the machine at hand has Build Tools without ATL.
+  2026-12-21, after the project rename: the command-line route passes,
+  scripted, VS 18 MSBuild; the expected name brought up to the 2026-11-18
+  rename. 2026-12-23: both routes pass with
+  `scripts/checks/check_helper_builds.ps1`.)*
 - **AC-52 (REQ-F106) [Pass — cursor dwell]** A button set to repeat every
   300 ms, under a resting pointer, activates once and then again about
   every 300 ms; it stops when the pointer leaves and does not start again
@@ -2030,7 +2047,7 @@ appverif -disable * -for SimonSays.exe
 Build gate: Debug **and** Release Win32 compile clean (only the pre-existing
 `CategoryWindow.cpp` / `utils.cpp` C4244 warnings; the `C4267` narrowing
 warnings appear on x64 only, where `size_t` is 64-bit), **and**
-`SimonSaysGaze64` Debug and Release x64 compile clean (built by the solution's
+`SSGazeHelper` Debug and Release x64 compile clean (built by the solution's
 Win32 configurations, or directly with `/p:Platform=x64`). *2026-10-22: all
 four clean; the x64 app build also clean.*
 
@@ -2070,7 +2087,7 @@ four clean; the x64 app build also clean.*
 | Diagnostics dump | ✅ Done | Full environment report |
 | Application Verifier pass | ⚠️ Attempted (inconclusive) | Elevated pass ran + machine left clean, but app didn't reach steady state under automated launch; re-run by launching normally (§13.1 / AC-10) |
 | Tobii Stream Engine provider (REQ-F90–F93) | ✅ Done | **Field-verified 2026-07-07 on 4C + PCEye5**: Auto direct-gaze dwell + vendor coexistence with TD Control / WEC / no software (AC-17 Pass) |
-| 64-bit gaze helper (REQ-F96–F100) | ✅ Done | **Field-verified 2026-10-22 on the Eye Tracker 5**: helper route, gaze streaming + LOOK probe (AC-23), tracking off/on (AC-24), lifecycle (AC-25), Tobii Experience coexistence (AC-26). 4C still in-process with no helper (AC-27, 2026-10-23); AC-20 on the 4C and a no-Tobii machine not re-run. **2026-11-14:** the same project also builds the 32-bit helper for an x64 app (REQ-F96/F97 amended); AC-50 Pass (core part, 2026-11-15, 4C); AC-51 shown for the solution route only; AC-23–AC-26 not re-run after the change (no Eye Tracker 5 at hand) |
+| 64-bit gaze helper (REQ-F96–F100) | ✅ Done | **Field-verified 2026-10-22 on the Eye Tracker 5**: helper route, gaze streaming + LOOK probe (AC-23), tracking off/on (AC-24), lifecycle (AC-25), Tobii Experience coexistence (AC-26). 4C still in-process with no helper (AC-27, 2026-10-23); AC-20 on the 4C and a no-Tobii machine not re-run. **2026-11-14:** the same project also builds the 32-bit helper for an x64 app (REQ-F96/F97 amended); AC-50 Pass (core part, 2026-11-15, 4C); AC-51 Pass (solution route 2026-11-15, command-line route 2026-12-21); AC-23–AC-26 not re-run after the change (no Eye Tracker 5 at hand) |
 | Stream Engine dump section (REQ-F101) | ✅ Done | Status only — no sensor-derived values, no device URL (AC-29 Pass) |
 | Gaze-free diagnostic report + build-out switch (REQ-F80 amended, REQ-F112) | ✅ Done | 2026-12-06: the HID capture and range summary are gone, the report reads no input report (AC-66, by inspection); `SSGAZE_NO_DIAGNOSTIC_DUMP` leaves the report out of a host's build (AC-67); the live on-screen check is REQ-F113 (specified and built 2026-12-07) |
 | Live gaze check (REQ-F113) | ⚠️ Done* | 2026-12-07: specified and built — opened from the dwell window, a full-screen window with five marks and the direct-gaze dot, left by Close, Esc, Enter or after 60 s, nothing kept (REQ-N08); offered by SimonSays Gaze too (a host flag, shown by default). The report still holds no counts. Built the same day: AC-68 to AC-70 Pass (by gaze at the developer's tracker, with a swapped-axes build for AC-68; scripted: Esc, cursor dwell on Close, resting cursor, the 60 s close, z-order, the forced mode, nothing written), AC-71 Pass in SimonSays (the button in five languages); its host part with SimonSays Gaze |
@@ -2323,9 +2340,12 @@ four clean; the x64 app build also clean.*
   (Win32 is the default platform; `x64` remains supported). For Win32 this
   also builds the x64 helper `SSGazeHelper64.exe` into the same folder
   (REQ-N10); it can be built alone with
-  `MSBuild SimonSaysGaze64\SimonSaysGaze64.vcxproj /p:Configuration={Debug|Release} /p:Platform=x64`.
+  `MSBuild SSGazeHelper\SSGazeHelper.vcxproj /p:Configuration={Debug|Release} /p:Platform=x64`.
   An x64 build likewise builds the 32-bit helper `SSGazeHelper32.exe` into
   `x64\{Debug|Release}\` (the same project with `/p:Platform=Win32`).
+- After a change to the helper, to either project file or to the solution, run
+  `scripts/checks/check_helper_builds.ps1`: the command line and the solution
+  still have to make both helpers (AC-47, AC-51). It opens no window.
 - Installer: build `SimonSaysInstaller` in Visual Studio, or
   `devenv SimonSays.sln /Build "Release|Win32" /Project SimonSaysInstaller`
   (MSBuild cannot build `.vdproj`). It builds the app and the helper first,

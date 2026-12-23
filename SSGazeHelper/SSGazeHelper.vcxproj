@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  SimonSaysGaze64: Tobii Stream Engine host started by the app when the only
+  SSGazeHelper: Tobii Stream Engine host started by the app when the only
   installed engine is of the other architecture (dwell.spec.md REQ-F96–F100).
-  x64 -> SSGazeHelper64.exe (SimonSaysGaze64.exe until 2026-11-18), next to the 32-bit SimonSays.exe
+  x64 -> SSGazeHelper64.exe, next to the 32-bit SimonSays.exe
          ($(Configuration)\ at the repository root).
   Win32 -> SSGazeHelper32.exe, next to the x64 SimonSays.exe
          (x64\$(Configuration)\ at the repository root).
   Either way the app finds the helper beside itself.
+  The x64 build until 2026-11-18, and the project until 2026-12-21, were named
+  SimonSaysGaze64, too close to SimonSays Gaze, a separate program (REQ-F97).
 -->
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
@@ -31,7 +33,7 @@
     <VCProjectVersion>16.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{6E2B9C41-7D3A-4F58-A1C6-93B0E4D27F15}</ProjectGuid>
-    <RootNamespace>SimonSaysGaze64</RootNamespace>
+    <RootNamespace>SSGazeHelper</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -78,9 +80,7 @@
     <OutDir>$(MSBuildThisFileDirectory)..\x64\$(Configuration)\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Platform)'=='x64'">
-    <!-- The 64-bit helper serves the 32-bit app (dwell.spec.md REQ-F97). Named
-         SSGazeHelper64, not after the project, since 2026-11-18: the project's
-         name was too close to SimonSays Gaze, a separate program. -->
+    <!-- The 64-bit helper serves the 32-bit app (dwell.spec.md REQ-F97). -->
     <TargetName>SSGazeHelper64</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)'=='Debug'">

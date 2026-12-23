@@ -41,7 +41,7 @@ $failed = $false
 foreach ($name in $expected.Keys) {
     $path = Join-Path $ReleaseDir $name
     if (-not (Test-Path -LiteralPath $path)) {
-        Write-Host "CheckInstallerInputs: ERROR: $path is missing. Build the solution's Release|Win32 configuration (it builds both SimonSays and the x64 SimonSaysGaze64 helper) before building the installer."
+        Write-Host "CheckInstallerInputs: ERROR: $path is missing. Build the solution's Release|Win32 configuration (it builds both SimonSays and the x64 gaze helper, project SSGazeHelper) before building the installer."
         $failed = $true
         continue
     }

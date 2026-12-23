@@ -295,13 +295,13 @@
   -->
   <Target Name="BuildGazeHelper" AfterTargets="Build"
           Condition="'$(Platform)'=='Win32' AND '$(BuildingSolutionFile)'!='true' AND '$(BuildingInsideVisualStudio)'!='true'">
-    <MSBuild Projects="$(MSBuildThisFileDirectory)SimonSaysGaze64\SimonSaysGaze64.vcxproj"
+    <MSBuild Projects="$(MSBuildThisFileDirectory)SSGazeHelper\SSGazeHelper.vcxproj"
              Properties="Configuration=$(Configuration);Platform=x64" />
   </Target>
   <!-- The mirror case: the x64 app gets the 32-bit helper, SSGazeHelper32.exe. -->
   <Target Name="BuildGazeHelper32" AfterTargets="Build"
           Condition="'$(Platform)'=='x64' AND '$(BuildingSolutionFile)'!='true' AND '$(BuildingInsideVisualStudio)'!='true'">
-    <MSBuild Projects="$(MSBuildThisFileDirectory)SimonSaysGaze64\SimonSaysGaze64.vcxproj"
+    <MSBuild Projects="$(MSBuildThisFileDirectory)SSGazeHelper\SSGazeHelper.vcxproj"
              Properties="Configuration=$(Configuration);Platform=Win32" />
   </Target>
 </Project>
