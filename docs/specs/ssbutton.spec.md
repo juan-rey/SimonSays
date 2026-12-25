@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Spec ID** | BTN-SPEC |
-| **Status** | Active — reverse-engineered from shipping source (v0.7); smart text layout + centered icon option added 2026-07-10; PNG/JPG icon support added 2026-07-11; label length clamped (BTN-F46) 2026-09-25; paste chords forwarded (BTN-F71) 2026-10-09; display text (BTN-F47) 2026-10-11; top/bottom icon auto-size capped by the label line (BTN-F30) 2026-10-16; gaze hover (BTN-F66) 2026-10-24; resting-cursor guard for armed dialog buttons (BTN-F75) 2026-11-02; per-button dwell repeat, second stage and dwell time added 2026-11-16 (BTN-F82); icon kept `iconPadding` inside the border (BTN-F30) 2026-11-19; subclass hooks (BTN-F83) and the `SSCheckbox` checkbox (BTN-F84 to BTN-F88) 2026-11-22; the `SSRadioButton` radio button (BTN-F89 to BTN-F93) 2026-11-22; a framed look with `BS_PUSHLIKE` (BTN-F94) 2026-11-22; a dwell kept within the tolerance radius around the button (BTN-F63) 2026-11-25; that margin has its own value, no longer the tolerance radius (BTN-F63) 2026-11-27; a move carries the dwell state (BTN-F03) 2026-11-27; a click that leaves activation and focus alone (BTN-F95) 2026-12-05; a finger or pen held on a repeat or second-stage button as the left mouse button (BTN-F96) 2026-12-09; a converted dialog button's label without Windows' shortcut markers (BTN-F75) 2026-12-17 |
-| **Version** | 1.22 (2026-12-17) |
+| **Status** | Active — reverse-engineered from shipping source (v0.7); smart text layout + centered icon option added 2026-07-10; PNG/JPG icon support added 2026-07-11; label length clamped (BTN-F46) 2026-09-25; paste chords forwarded (BTN-F71) 2026-10-09; display text (BTN-F47) 2026-10-11; top/bottom icon auto-size capped by the label line (BTN-F30) 2026-10-16; gaze hover (BTN-F66) 2026-10-24; resting-cursor guard for armed dialog buttons (BTN-F75) 2026-11-02; per-button dwell repeat, second stage and dwell time added 2026-11-16 (BTN-F82); icon kept `iconPadding` inside the border (BTN-F30) 2026-11-19; subclass hooks (BTN-F83) and the `SSCheckbox` checkbox (BTN-F84 to BTN-F88) 2026-11-22; the `SSRadioButton` radio button (BTN-F89 to BTN-F93) 2026-11-22; a framed look with `BS_PUSHLIKE` (BTN-F94) 2026-11-22; a dwell kept within the tolerance radius around the button (BTN-F63) 2026-11-25; that margin has its own value, no longer the tolerance radius (BTN-F63) 2026-11-27; a move carries the dwell state (BTN-F03) 2026-11-27; a click that leaves activation and focus alone (BTN-F95) 2026-12-05; a finger or pen held on a repeat or second-stage button as the left mouse button (BTN-F96) 2026-12-09; a converted dialog button's label without Windows' shortcut markers (BTN-F75) 2026-12-17; no highlight left over when a button's window is made again (BTN-F97) 2026-12-25 |
+| **Version** | 1.23 (2026-12-25) |
 | **REQ prefix** | `BTN-F##` (functional), `BTN-N##` (non-functional) |
 | **Applies to** | SimonSays – Simply Speak (Win32 C++ desktop AAC app) |
 | **Source of truth (code)** | [`include/SSButton.h`](../../include/SSButton.h), [`src/SSButton.cpp`](../../src/SSButton.cpp) |
@@ -409,6 +409,14 @@ correctness depends on an environment assumption.
   `GetPointerType` needs Windows 8; SimonSays already needs Windows 10.
   Done* because tested with Windows' simulated touch and pen only. AC-38
   Pass.)*
+- **BTN-F97 [Done] (no state left over)** WHEN a button's window is destroyed
+  THE SYSTEM SHALL clear its hover, gaze-hover, pressed, focus and key-held
+  states, so that a window created again from the same object starts in its
+  base colour. *(Added 2026-12-25. A button highlighted when its window
+  closed came back highlighted, and as it no longer asked for
+  `WM_MOUSELEAVE` (BTN-F63), the mouse leaving did not clear it. Seen in
+  SimonSays Gaze's action panel, which keeps its button objects; SimonSays'
+  category window makes new ones each time. AC-40.)*
 
 ### 6.8 Dialog & layout integration
 
@@ -1125,6 +1133,15 @@ N/A — the control has no diagnostic dump of its own. (HID/gaze diagnostics liv
   picture; before the fix the picture showed "De&finir…" and "Agr&egar…".
   SimonSays' own labels cannot change: neither `include/localized_strings.h`
   nor the dialog resources hold an `&`.)*
+- **AC-40 (BTN-F97) [Pass — mouse]** A button highlighted when its window is
+  destroyed shows its base colour when a window is created again from the
+  same object with the mouse and the gaze elsewhere; it is then highlighted
+  and cleared as any other. *(2026-12-25, scripted through SimonSays Gaze's
+  action panel, built with this `SSButton` (its
+  `scripts/checks/check_panel.ps1`), x64 Debug, cursor dwell, 100 %:
+  without the fix, five of the seven buttons shown came back highlighted and
+  leaving one did not clear it; with it, none, and leaving cleared it. The
+  gaze highlight is yet to be seen.)*
 
 Build gate: Debug **and** Release Win32 compile clean (apart from pre-existing
 warnings noted project-wide).
@@ -1163,6 +1180,7 @@ warnings noted project-wide).
 | Framed look with `BS_PUSHLIKE` (BTN-F94) | ⚠️ Done* | 2026-11-22: builds; no SimonSays dialog uses it; AC-36 Pending (SimonSays Gaze) |
 | No-activate click (BTN-F95) | ✅ Done | 2026-12-05: the bar's preview and `Play` while the input flyout is open; AC-37 scripted 2026-12-05 |
 | Touch and pen hold on repeat / second-stage buttons (BTN-F96) | ⚠️ Done* | 2026-12-09: AC-38 scripted through SimonSays Gaze with simulated touch and pen; no SimonSays button uses these policies |
+| No state left over when a window is created again (BTN-F97) | ✅ Done | 2026-12-25; AC-40 Pass with the mouse, scripted through SimonSays Gaze; by gaze not yet seen |
 
 ---
 
@@ -1226,4 +1244,4 @@ warnings noted project-wide).
 
 ---
 
-*End of BTN-SPEC v1.4.*
+*End of BTN-SPEC.*

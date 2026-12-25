@@ -2247,6 +2247,9 @@ LRESULT CALLBACK SSButton::WindowProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
       pThis->EndMouseHold(); // BTN-F67: its timer too
       pThis->m_pointerDown = false; // BTN-F96
       if( s_gazeHoverHwnd == hwnd ) s_gazeHoverHwnd = nullptr; // BTN-F66: never point at a dead window
+      // BTN-F97: a window made again from this object starts in its base colour.
+      pThis->m_hovered = pThis->m_gazeHovered = pThis->m_trackMouse = false;
+      pThis->m_pressed = pThis->m_keyDown = pThis->m_focused = false;
       pThis->m_hwnd = nullptr;
       break;
   }

@@ -27,6 +27,7 @@ Beta Releases
      * The SimonSays bar keeps its size and place when another program reserves space along the taskbar's edge, as the docked keyboard of SimonSays Gaze does. Before, it took that space for part of the taskbar and would have grown over the other program.
      * When another program reserves space along the taskbar's edge, the category window now fits in the room left, next to the bar or where you dragged it, and gets its size and place back when that space is given back. Before, a tall window kept its lower part under the other program. The size remembered for the next start is the one you gave the window, not the smaller one.
      * For developers and other programs built on SimonSays' code: when a dialog's standard buttons are turned into SimonSays buttons, their labels no longer show the `&` that Windows uses to mark a shortcut letter, as in Windows' colour dialog, where "De&finir colores personalizados" read so. Nothing changes in SimonSays itself, whose dialog buttons have no such mark.
+     * For developers and other programs built on SimonSays' gaze code: a button whose window is closed while it is highlighted, and is then opened again, no longer comes back highlighted. Nothing changes in SimonSays itself, where no such button was found.
 
 2026-11-07 Version 0.7
    - Summary:
