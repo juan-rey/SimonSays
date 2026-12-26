@@ -1133,15 +1133,15 @@ N/A — the control has no diagnostic dump of its own. (HID/gaze diagnostics liv
   picture; before the fix the picture showed "De&finir…" and "Agr&egar…".
   SimonSays' own labels cannot change: neither `include/localized_strings.h`
   nor the dialog resources hold an `&`.)*
-- **AC-40 (BTN-F97) [Pass — mouse]** A button highlighted when its window is
+- **AC-40 (BTN-F97) [Pass]** A button highlighted when its window is
   destroyed shows its base colour when a window is created again from the
   same object with the mouse and the gaze elsewhere; it is then highlighted
   and cleared as any other. *(2026-12-25, scripted through SimonSays Gaze's
   action panel, built with this `SSButton` (its
   `scripts/checks/check_panel.ps1`), x64 Debug, cursor dwell, 100 %:
   without the fix, five of the seven buttons shown came back highlighted and
-  leaving one did not clear it; with it, none, and leaving cleared it. The
-  gaze highlight is yet to be seen.)*
+  leaving one did not clear it; with it, none, and leaving cleared it. By
+  gaze, developer, the same day, SimonSays Gaze x64 Release: as expected.)*
 
 Build gate: Debug **and** Release Win32 compile clean (apart from pre-existing
 warnings noted project-wide).
@@ -1180,7 +1180,7 @@ warnings noted project-wide).
 | Framed look with `BS_PUSHLIKE` (BTN-F94) | ⚠️ Done* | 2026-11-22: builds; no SimonSays dialog uses it; AC-36 Pending (SimonSays Gaze) |
 | No-activate click (BTN-F95) | ✅ Done | 2026-12-05: the bar's preview and `Play` while the input flyout is open; AC-37 scripted 2026-12-05 |
 | Touch and pen hold on repeat / second-stage buttons (BTN-F96) | ⚠️ Done* | 2026-12-09: AC-38 scripted through SimonSays Gaze with simulated touch and pen; no SimonSays button uses these policies |
-| No state left over when a window is created again (BTN-F97) | ✅ Done | 2026-12-25; AC-40 Pass with the mouse, scripted through SimonSays Gaze; by gaze not yet seen |
+| No state left over when a window is created again (BTN-F97) | ✅ Done | 2026-12-25; AC-40 Pass, through SimonSays Gaze: scripted with the mouse, and by gaze |
 
 ---
 
